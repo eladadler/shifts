@@ -216,7 +216,7 @@
   .slot-head-grab:active { cursor: grabbing; }
   .slot-dragging { opacity: 0.4; }
   .slot-reorder-over { outline: 2px dashed var(--accent); outline-offset: -2px; }
-  .slot-blocked { opacity: 0.45; outline: 2px dashed oklch(0.62 0.16 25); outline-offset: -2px; cursor: not-allowed; }
+  .slot-blocked { outline: 2px dashed oklch(0.62 0.16 25); outline-offset: -2px; background: color-mix(in oklab, var(--danger) 6%, var(--surface)); } /* "לא יכול" — אזהרה בלבד, אפשר לשחרר כאן */
   .slot-preferred { border-color: var(--ok); box-shadow: 0 0 0 2px color-mix(in oklab, var(--ok) 30%, transparent); }
   /* מצב מיקוד עובד */
   .slot-focus-assigned { border-color: var(--danger) !important; box-shadow: 0 0 0 2.5px color-mix(in oklab, var(--danger) 45%, transparent) !important; background: color-mix(in oklab, var(--danger) 8%, var(--surface)) !important; }
@@ -934,7 +934,7 @@
   .mob-group span { background: color-mix(in oklab, var(--ink) 8%, transparent); border-radius: 999px; padding: 0 7px; }
   .mob-pick { width: 100%; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-soft); background: var(--surface); border-radius: 13px; padding: 8px 10px; font: inherit; color: var(--ink); margin-bottom: 5px; }
   .mob-pick:active { background: color-mix(in oklab, var(--accent) 10%, var(--surface)); }
-  .mob-pick.blocked { opacity: .45; }
+  .mob-pick.warn-av { border-color: color-mix(in oklab, var(--danger) 35%, var(--line-soft)); background: color-mix(in oklab, var(--danger) 4%, var(--surface)); }
   .mob-act { width: 100%; text-align: start; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 13px; padding: 13px 14px; font: inherit; font-size: 15px; font-weight: 700; }
   .mob-act:disabled { opacity: .45; }
   .mob-act.primary { background: var(--ok); border-color: var(--ok); color: #fff; text-align: center; }
@@ -3228,10 +3228,10 @@ function ShiftSlot({ dStr, shift, emps, conflicts, editable, draggingEmp, focuse
   // גרירת משמרת (סידור מחדש) פעילה בתא הזה
   const slotDragActive = slotDragKey != null;
   const isBeingDragged = slotDragKey === slotKey;
-  // עובד שנגרר ל-slot זה חסום (ביקש לא זמין) — מונעים שיבוץ, אלא אם "שיבוץ חופשי" דלוק
+  // עובד שנגרר סימן "לא יכול" במשבצת הזו — מסומן באדום כאזהרה, אבל המשבץ יכול לשבץ בכל זאת
   const slotAv = !slotDragActive && draggingEmp
     ? window.ShiftData?.availabilityOn(draggingEmp, dStr, shift.id) : null;
-  const blocked = slotAv === 'unavailable' && !window.ShiftData?.freeAssignMode;
+  const blocked = slotAv === 'unavailable';
   const preferred = slotAv === 'high';
   // מצב מיקוד עובד
   let focusCls = '';
@@ -3252,7 +3252,6 @@ function ShiftSlot({ dStr, shift, emps, conflicts, editable, draggingEmp, focuse
     if (payload.kind === 'slot') { if (onSlotDropReorder) onSlotDropReorder(); return; }
     if (atCapacity) return;
     if (payload.kind === 'emp') {
-      if (!window.ShiftData?.freeAssignMode && window.ShiftData?.availabilityOn(payload.empId, dStr, shift.id) === 'unavailable') return;
       onAssign(dStr, shift.id, payload.empId);
     } else if (payload.kind === 'chip') onMoveChip(payload.from, { dStr, shiftId: shift.id }, payload.empId, e.shiftKey);
   };
@@ -3263,7 +3262,6 @@ function ShiftSlot({ dStr, shift, emps, conflicts, editable, draggingEmp, focuse
       onDragOver={(e) => {
         if (!editable) return;
         if (slotDragActive) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (!isBeingDragged) setOver(true); return; }
-        if (blocked) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; return; }
         if (!atCapacity) { e.preventDefault(); e.dataTransfer.dropEffect = e.shiftKey ? 'copy' : 'move'; setOver(true); }
       }}
       onDragLeave={() => setOver(false)}
@@ -6873,19 +6871,18 @@ function MobPicker({ m, ctx, onClose }) {
       const vac = AD.isVacationOn(e.id, day);
       const av = vac ? 'unavailable' : AD.availabilityOn(e.id, day, shift.id);
       const other = dayShifts.filter((s) => s.id !== shift.id && (sch[day]?.[s.id] || []).includes(e.id)).map((s) => s.name);
-      return { e, av, vac, other, n: window.ShiftEngine.countShifts(sch, e.id), blocked: av === 'unavailable' && !m.freeAssignMode };
+      return { e, av, vac, other, n: window.ShiftEngine.countShifts(sch, e.id) };
     });
   const groups = [
     ['מעדיפים את המשמרת', rows.filter((r) => r.av === 'high')],
     ['יכולים', rows.filter((r) => r.av === 'can')],
     ['לא סימנו', rows.filter((r) => !r.av)],
-    [m.freeAssignMode ? 'לא יכולים (שיבוץ חופשי דלוק)' : 'לא יכולים', rows.filter((r) => r.av === 'unavailable')],
+    ['סימנו "לא יכול" — אפשר לשבץ בכל זאת', rows.filter((r) => r.av === 'unavailable')],
   ];
   const pick = (r) => {
-    if (r.blocked) return;
     if (replaceId) m.replaceChip({ dStr: day, shiftId: shift.id }, replaceId, r.e.id);
     else m.assign(day, shift.id, r.e.id);
-    m.toast(`${r.e.name} ${replaceId ? 'הוחלף/ה' : 'שובץ/ה'} ב${shift.name} · ${window.ShiftData.shortDate(day)}`);
+    if (r.av !== 'unavailable') m.toast(`${r.e.name} שובץ/ה ב${shift.name} · ${window.ShiftData.shortDate(day)}`);
     onClose();
   };
   const replacedName = replaceId ? m.employees.find((e) => e.id === replaceId)?.name : null;
@@ -6897,7 +6894,7 @@ function MobPicker({ m, ctx, onClose }) {
         <div key={label}>
           <div className="mob-group">{label} <span>{list.length}</span></div>
           {list.map((r) => (
-            <button key={r.e.id} className={'mob-pick' + (r.blocked ? ' blocked' : '')} onClick={() => pick(r)} disabled={r.blocked}>
+            <button key={r.e.id} className={'mob-pick' + (r.av === 'unavailable' ? ' warn-av' : '')} onClick={() => pick(r)}>
               <window.Avatar emp={r.e} size={34} />
               <span className="nm">
                 <b>{r.e.name}</b>
@@ -6907,7 +6904,6 @@ function MobPicker({ m, ctx, onClose }) {
                 </small>
               </span>
               {r.vac ? <span className="mob-av av-no">🏖️ חופשה</span> : r.av && <span className={'mob-av ' + MOB_AV[r.av].cls}>{MOB_AV[r.av].label}</span>}
-              {r.blocked && <span aria-hidden="true">🔒</span>}
             </button>
           ))}
         </div>
@@ -7158,7 +7154,6 @@ function MobileManager({ m }) {
             {m.openSlotCount > 0 && <span className="mob-missing">⚠ {m.openSlotCount} חסרות</span>}
           </div>
         )}
-        {tab === 'schedule' && m.freeAssignMode && <div className="mob-banner danger">🔓 שיבוץ חופשי דלוק — "לא יכול" לא חוסם</div>}
         {tab === 'schedule' && d && m.ghostCount > 0 && (
           <div className="mob-banner danger">⚠ {m.ghostCount} שיבוצים של עובד שלא קיים <button onClick={m.cleanGhosts}>ניקוי</button></div>
         )}
@@ -7176,9 +7171,6 @@ function MobileManager({ m }) {
             <button className="mob-act" disabled={m.isGenerating} onClick={act(m.runAlgo)}>⚙ שיבוץ אוטומטי</button>
             <button className="mob-act" disabled={m.isGenerating} onClick={act(m.runShabbatOnly)}>🕯️ שיבוץ שבתות בלבד</button>
           </>}
-          {d && m.editable && (
-            <button className="mob-act" onClick={act(() => m.setFreeAssignMode((v) => !v))}>{m.freeAssignMode ? '🔓 כיבוי שיבוץ חופשי' : '🔒 שיבוץ חופשי'}</button>
-          )}
           {d && <button className="mob-act" onClick={act(m.exportPdfTemplate)}>📄 ייצוא PDF</button>}
           <button className="mob-act" onClick={act(m.requestNewDraft)}>＋ {m.monthDrafts.length ? 'טיוטה נוספת' : 'טיוטה חדשה'}</button>
           {d && (m.status === 'draft' || m.status === 'open') && (
@@ -7245,8 +7237,8 @@ function App({ auth }) {
   // "שיבוץ חופשי" — הפעלה זמנית (לא נשמרת בין רענונים, בכוונה — כדי שלא תישאר דלוקה בטעות)
   // שמאפשרת שיבוץ ידני (גרירה/AI-צ'אט) גם למשמרת שהעובד סימן "לא יכול" בה, בלי לשנות את
   // הבקשה המקורית שהוגשה. לא משפיעה על האלגוריתם האוטומטי (⚙/✦), רק על שיבוץ ידני.
-  const [freeAssignMode, setFreeAssignMode] = React.useState(false);
-  React.useEffect(() => { window.ShiftData.freeAssignMode = freeAssignMode; }, [freeAssignMode]);
+  // "שיבוץ חופשי" כבר לא מצב נפרד — שיבוץ ידני אף פעם לא נחסם בכללים (ראו warnUnavailable)
+  React.useEffect(() => { window.ShiftData.freeAssignMode = true; }, []);
   // כפתורי סרגל כלים מוסתרים — ברירת מחדל: שבץ AI/ערוך טווח מוסתרים, ניתן להחזיר בהגדרות (⚙).
   // "השיבוץ החכם" ו"שיבוץ ללא AI" תמיד מוצגים — המשבץ בוחר ביניהם בכל הרצה
   const TOOLBAR_BUTTON_DEFS = [
@@ -8494,9 +8486,15 @@ ${JSON.stringify(emptySlots, null, 2)}
     }
   };
 
+  // שיבוץ ידני של המשבץ (גרירה, החלפה, מובייל, צ'אט AI) לא נחסם בשום כלל — גם לא "לא יכול"/חופשה;
+  // רק הודעה, כדי שיידע. הכללים חלים על השיבוץ האוטומטי בלבד. המגבלה היחידה: מספר המקומות במשמרת
+  const warnUnavailable = (empId, slot) => {
+    if (AD.availabilityOn(empId, slot.dStr, slot.shiftId) === 'unavailable')
+      setToast(`שים לב: ${nameOf(empId)} סימן/ה "${AD.isVacationOn(empId, slot.dStr) ? 'חופשה' : 'לא יכול'}" ב-${AD.shortDate(slot.dStr)} — שובץ/ה בכל זאת`);
+  };
   const assign = (dStr, shiftId, empId) => {
     if (!activeDraftId) return;
-    if (!AD.freeAssignMode && AD.availabilityOn(empId, dStr, shiftId) === 'unavailable') return;
+    warnUnavailable(empId, { dStr, shiftId });
     updateDraft(activeDraftId, d => {
       const day = { ...(d.schedule[dStr] || {}) };
       const cur = day[shiftId] || [];
@@ -8537,18 +8535,14 @@ ${JSON.stringify(emptySlots, null, 2)}
       next[to.dStr] = newToDay;
       return { schedule: next };
     });
+    warnUnavailable(empId, to);
   };
 
-  // החלפה בגרירה: עובד A (במשבצת from) ↔ עובד B (במשבצת to). נחסם אם אחד מהם סימן "לא יכול" במשבצת
-  // החדשה שלו (אלא אם "שיבוץ חופשי" דלוק), או אם כבר נמצא בה
-  const blockedAt = (empId, slot) => !AD.freeAssignMode && AD.availabilityOn(empId, slot.dStr, slot.shiftId) === 'unavailable';
+  // החלפה בגרירה: עובד A (במשבצת from) ↔ עובד B (במשבצת to). לא נחסמת בכללים — רק אם מישהו כבר נמצא במשבצת היעד
   const nameOf = (id) => employees.find(e => e.id === id)?.name || id;
   const swapChips = (from, empA, to, empB) => {
     if (!activeDraftId || empA === empB || (from.dStr === to.dStr && from.shiftId === to.shiftId)) return;
-    if (blockedAt(empA, to) || blockedAt(empB, from)) {
-      setToast(`אי אפשר להחליף — ${blockedAt(empA, to) ? nameOf(empA) : nameOf(empB)} סימן/ה "לא יכול" במשמרת הזו`);
-      return;
-    }
+    warnUnavailable(empA, to); warnUnavailable(empB, from);
     updateDraft(activeDraftId, d => {
       const next = { ...d.schedule };
       const fromArr = next[from.dStr]?.[from.shiftId] || [];
@@ -8562,7 +8556,7 @@ ${JSON.stringify(emptySlots, null, 2)}
   // עובד מהרשימה בצד שוחרר על עובד משובץ — מחליף אותו באותה משמרת
   const replaceChip = (slot, oldEmp, newEmp) => {
     if (!activeDraftId || oldEmp === newEmp) return;
-    if (blockedAt(newEmp, slot)) { setToast(`${nameOf(newEmp)} סימן/ה "לא יכול" במשמרת הזו`); return; }
+    warnUnavailable(newEmp, slot);
     updateDraft(activeDraftId, d => {
       const arr = d.schedule[slot.dStr]?.[slot.shiftId] || [];
       if (!arr.includes(oldEmp) || arr.includes(newEmp)) return {};
@@ -8698,7 +8692,7 @@ ${JSON.stringify(emptySlots, null, 2)}
       currentMonth, navigateMonth, monthDrafts, currentDraft, activeDraftId, selectDraft, status, editable, isGenerating,
       shiftSettings, datesForDraft, conflicts, openSlotCount, ghostCount, cleanGhosts, knownIn,
       assign, remove, replaceChip, runAlgo, runShabbatOnly, exportPdfTemplate,
-      requestPublish, requestUnpublish, requestNewDraft, freeAssignMode, setFreeAssignMode,
+      requestPublish, requestUnpublish, requestNewDraft,
       toast: setToast, setView: mview.setView, narrow: mview.narrow,
       saveEmployee: (rec, prefsPatch) => {
         setEmployees(prev => prev.find(e => e.id === rec.id) ? prev.map(e => e.id === rec.id ? rec : e) : [...prev, rec]);
@@ -8765,13 +8759,6 @@ ${JSON.stringify(emptySlots, null, 2)}
                   <button className="btn btn-ai" onClick={runAI} disabled={isGenerating} title="AI בלבד">✦ שבץ AI</button>
                 )}
               </>)}
-              {editable && (
-                <button className="btn" onClick={() => setFreeAssignMode(v => !v)}
-                  style={freeAssignMode ? {background:'var(--danger)',borderColor:'var(--danger)',color:'#FFF'} : {}}
-                  title='שיבוץ ידני (גרירה / צ&quot;אט AI) יתעלם מ"לא יכול" של העובד, בלי לשנות את הבקשה שהוגש — כבו כשסיימתם'>
-                  {freeAssignMode ? '🔓 שיבוץ חופשי — דלוק' : '🔒 שיבוץ חופשי'}
-                </button>
-              )}
               <div style={{position:'relative'}}>
                 {/* "ייצוא" = הסידור בתבנית ה-PDF; ▾ = עוד פורמטים (CSV) */}
                 <div style={{display:'flex'}}>
@@ -8836,11 +8823,6 @@ ${JSON.stringify(emptySlots, null, 2)}
         <div className="final-banner" style={{background:'var(--danger-bg)',color:'var(--danger)',fontWeight:700,display:'flex',alignItems:'center',gap:12,justifyContent:'center',flexWrap:'wrap'}}>
           <span>⚠ בטיוטה יש {ghostCount} שיבוצים של עובד שכבר לא קיים במערכת (נמחק, או שהמזהה שלו השתנה). הם לא נספרים, והמשבצות שלהם פתוחות לשיבוץ.</span>
           {editable && <button className="btn" style={{fontSize:12,padding:'3px 12px'}} onClick={cleanGhosts}>ניקוי מהטיוטה</button>}
-        </div>
-      )}
-      {screen === 'calendar' && freeAssignMode && (
-        <div className="final-banner" style={{background:'var(--danger-bg)',color:'var(--danger)',fontWeight:700}}>
-          🔓 שיבוץ חופשי דלוק — גרירה או שיבוץ דרך צ'אט AI יתעלמו מ"לא יכול" של העובדים. לא נשמר בין רענונים; כבו כשסיימתם.
         </div>
       )}
 

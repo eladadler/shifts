@@ -850,6 +850,122 @@
   .note-pop .x:hover { color: var(--ink); }
   .chip-ghost { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 8px; border-radius: 999px; border: 1.5px dashed var(--danger); color: var(--danger); background: var(--danger-bg); font-size: 11px; font-weight: 700; }
   .chip-ghost button { border: none; background: transparent; color: inherit; font-size: 14px; line-height: 1; cursor: pointer; padding: 0 2px; }
+  /* ===== גרסת מובייל (MobileManager) ===== */
+  .mob { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: var(--ink); }
+  .mob-top { flex-shrink: 0; background: var(--glass-surface); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-bottom: 1px solid var(--glass-border); padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .mob-top-row { display: flex; align-items: center; gap: 8px; }
+  .mob-brand { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
+  .mob-sync { font-size: 11px; color: var(--ink-3); }
+  .mob-sync.err { color: var(--danger); font-weight: 700; }
+  .mob-menu-btn { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 20px; font-weight: 900; color: var(--ink); line-height: 1; }
+  .mob-month { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .mob-month h1 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; min-width: 150px; text-align: center; }
+  .mob-nav { width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; }
+  .mob-nav:disabled { opacity: .35; }
+  .mob-drafts { display: flex; gap: 6px; overflow-x: auto; align-items: center; scrollbar-width: none; }
+  .mob-draft { flex-shrink: 0; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; font-weight: 700; }
+  .mob-draft small { font-weight: 500; opacity: .75; margin-inline-start: 4px; }
+  .mob-draft.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .mob-missing { flex-shrink: 0; font-size: 12px; font-weight: 800; color: var(--warn); background: var(--warn-bg); border-radius: 999px; padding: 4px 10px; margin-inline-start: auto; }
+  .mob-banner { font-size: 12.5px; font-weight: 700; border-radius: 10px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; }
+  .mob-banner.danger { background: var(--danger-bg); color: var(--danger); }
+  .mob-banner button { margin-inline-start: auto; border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 8px; font: inherit; font-size: 12px; padding: 2px 10px; }
+  .mob-main { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; }
+  .mob-tabs { flex-shrink: 0; display: flex; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .mob-tabs button { flex: 1; border: none; background: transparent; font: inherit; font-size: 12px; font-weight: 700; color: var(--ink-3); padding: 8px 0 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .mob-tabs button span { font-size: 21px; filter: grayscale(1); opacity: .7; }
+  .mob-tabs button.on { color: var(--accent); }
+  .mob-tabs button.on span { filter: none; opacity: 1; }
+  .mob-strip { flex-shrink: 0; display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 6px; scrollbar-width: none; }
+  .mob-strip::-webkit-scrollbar, .mob-drafts::-webkit-scrollbar { display: none; }
+  .mob-day { flex-shrink: 0; width: 48px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 14px; padding: 6px 0 7px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; color: var(--ink); }
+  .mob-day small { font-size: 11px; color: var(--ink-3); font-weight: 700; }
+  .mob-day b { font-size: 18px; font-weight: 900; line-height: 1.1; }
+  .mob-day i { width: 6px; height: 6px; border-radius: 50%; }
+  .mob-day i.miss { background: var(--warn); }
+  .mob-day i.ok { background: var(--ok); }
+  .mob-day.we { background: var(--surface-2); }
+  .mob-day.today { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); }
+  .mob-day.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 12px color-mix(in oklab, var(--accent) 35%, transparent); }
+  .mob-day.on small { color: rgba(255,255,255,.85); }
+  .mob-dayview { padding: 4px 12px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .mob-dayhead { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+  .mob-daytitle { flex: 1; text-align: center; display: flex; flex-direction: column; }
+  .mob-daytitle b { font-size: 17px; font-weight: 900; }
+  .mob-daytitle small { font-size: 12px; color: var(--ink-3); }
+  .mob-shift { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .mob-shift.missing { border-color: color-mix(in oklab, var(--warn) 55%, var(--line)); border-style: dashed; }
+  .mob-shift-head { display: flex; align-items: baseline; gap: 8px; }
+  .mob-shift-head b { font-size: 16px; font-weight: 800; }
+  .mob-shift-head .hrs { font-size: 12.5px; color: var(--ink-3); direction: ltr; unicode-bidi: embed; }
+  .mob-cap { margin-inline-start: auto; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px; background: var(--warn-bg); color: var(--warn); }
+  .mob-cap.ok { background: var(--ok-bg); color: var(--ok); }
+  .mob-chip { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 12px; background: color-mix(in oklab, var(--ink) 4%, transparent); }
+  .mob-chip.conflict { background: var(--danger-bg); }
+  .mob-chip.ghost { background: var(--danger-bg); color: var(--danger); border: 1.5px dashed var(--danger); }
+  .mob-chip .nm, .mob-pick .nm, .mob-row .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: start; }
+  .mob-chip .nm b, .mob-pick .nm b, .mob-row .nm b { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mob-chip small, .mob-pick small, .mob-row small { font-size: 11.5px; color: var(--ink-3); }
+  .mob-chip small.warn, .mob-pick .warn { color: var(--danger); font-weight: 700; }
+  .mob-ic { width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); font-size: 17px; color: var(--ink-2); flex-shrink: 0; padding: 0; }
+  .mob-ic.danger { color: var(--danger); }
+  .mob-add { border: 1.5px dashed color-mix(in oklab, var(--accent) 55%, var(--line)); background: color-mix(in oklab, var(--accent) 6%, transparent); color: var(--accent); border-radius: 12px; padding: 10px; font: inherit; font-size: 14px; font-weight: 800; }
+  .mob-cont { font-size: 12.5px; color: var(--ink-3); padding: 2px 6px; }
+  .mob-av { flex-shrink: 0; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+  .mob-av.av-high { background: var(--ok); color: #fff; }
+  .mob-av.av-can { background: var(--ok-bg); color: var(--ok); }
+  .mob-av.av-no { background: var(--danger-bg); color: var(--danger); }
+  .mob-empty-state { margin: auto; padding: 30px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .mob-empty-state h2 { margin: 0; font-size: 19px; }
+  .mob-empty-state p { margin: 0; color: var(--ink-3); font-size: 13.5px; }
+  .mob-empty-mark { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 30px; font-weight: 900; background: linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 45%, oklch(0.5 0.2 300))); }
+  .mob-empty { text-align: center; color: var(--ink-3); font-size: 13px; padding: 18px; }
+  .mob-sheet-bg { position: fixed; inset: 0; z-index: 600; background: rgba(15, 20, 30, .42); display: flex; align-items: flex-end; font-family: 'IBM Plex Sans Hebrew', 'Heebo', sans-serif; animation: mob-fade .15s ease; }
+  @keyframes mob-fade { from { opacity: 0; } }
+  @keyframes mob-up { from { transform: translateY(30px); opacity: .6; } }
+  .mob-sheet { width: 100%; max-height: 78vh; background: var(--surface); color: var(--ink); border-radius: 22px 22px 0 0; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -10px 40px rgba(0,0,0,.2); animation: mob-up .2s cubic-bezier(.2,.9,.3,1); }
+  .mob-sheet.tall { height: 88vh; max-height: 88vh; }
+  .mob-sheet-grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 8px auto 2px; }
+  .mob-sheet-head { display: flex; align-items: flex-start; gap: 10px; padding: 6px 16px 10px; border-bottom: 1px solid var(--line-soft); }
+  .mob-sheet-head .t { font-size: 18px; font-weight: 900; }
+  .mob-sheet-head .s { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+  .mob-x { margin-inline-start: auto; border: none; background: color-mix(in oklab, var(--ink) 6%, transparent); width: 34px; height: 34px; border-radius: 50%; font-size: 22px; line-height: 1; color: var(--ink-2); flex-shrink: 0; }
+  .mob-sheet-body { flex: 1; overflow-y: auto; padding: 10px 14px 18px; display: flex; flex-direction: column; gap: 6px; }
+  .mob-search { width: 100%; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 16px; background: var(--surface); color: var(--ink); outline: none; }
+  .mob-search:focus { border-color: var(--accent); }
+  .mob-group { font-size: 12px; font-weight: 800; color: var(--ink-3); padding: 10px 4px 4px; display: flex; gap: 6px; align-items: center; }
+  .mob-group span { background: color-mix(in oklab, var(--ink) 8%, transparent); border-radius: 999px; padding: 0 7px; }
+  .mob-pick { width: 100%; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-soft); background: var(--surface); border-radius: 13px; padding: 8px 10px; font: inherit; color: var(--ink); margin-bottom: 5px; }
+  .mob-pick:active { background: color-mix(in oklab, var(--accent) 10%, var(--surface)); }
+  .mob-pick.blocked { opacity: .45; }
+  .mob-act { width: 100%; text-align: start; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 13px; padding: 13px 14px; font: inherit; font-size: 15px; font-weight: 700; }
+  .mob-act:disabled { opacity: .45; }
+  .mob-act.primary { background: var(--ok); border-color: var(--ok); color: #fff; text-align: center; }
+  .mob-act.muted { color: var(--ink-3); font-weight: 600; }
+  .mob-people { padding: 10px 12px 24px; display: flex; flex-direction: column; gap: 7px; }
+  .mob-people-top { display: flex; align-items: center; gap: 10px; }
+  .mob-sum { flex: 1; font-size: 13px; color: var(--ink-2); }
+  .mob-sum b { color: var(--ok); font-size: 15px; }
+  .mob-row { width: 100%; display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--line); background: var(--surface); border-radius: 14px; padding: 9px 11px; font: inherit; color: var(--ink); }
+  .mob-row.sub { border-color: color-mix(in oklab, var(--ok) 40%, var(--line)); box-shadow: inset -4px 0 0 var(--ok); }
+  .mob-row .chev { color: var(--ink-3); font-size: 20px; }
+  .mob-row .btn { font-size: 12.5px; padding: 6px 10px; }
+  .mob-pending { background: #fffbe6; border: 1.5px solid #f0b429; border-radius: 14px; padding: 4px 8px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .mob-pending .mob-row { border-color: #f0d68a; }
+  .mob-emp { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; }
+  .mob-emp-head { flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .mob-emp-head .nm { font-size: 17px; font-weight: 900; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mob-back { border: none; background: color-mix(in oklab, var(--accent) 10%, transparent); color: var(--accent); font: inherit; font-size: 14px; font-weight: 800; border-radius: 10px; padding: 7px 11px; flex-shrink: 0; }
+  .mob-note { flex-shrink: 0; display: flex; gap: 8px; margin: 8px 12px 0; padding: 9px 12px; border-radius: 12px; background: color-mix(in oklab, oklch(0.55 0.17 300) 10%, var(--surface)); border: 1.5px solid color-mix(in oklab, oklch(0.55 0.17 300) 45%, transparent); font-size: 14px; font-weight: 600; line-height: 1.5; }
+  .mob-seg { flex-shrink: 0; display: flex; gap: 4px; margin: 8px 12px; padding: 3px; border-radius: 12px; background: color-mix(in oklab, var(--ink) 6%, transparent); }
+  .mob-seg button { flex: 1; border: none; background: transparent; font: inherit; font-size: 13.5px; font-weight: 800; color: var(--ink-3); border-radius: 9px; padding: 8px 0; }
+  .mob-seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .mob-frame { flex: 1; width: 100%; border: none; background: #fff; }
+  .mob-form { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+  .mob-form .mgr-panel { padding: 8px 12px 40px; overflow: visible; flex: none; }
+  .mob-form .mgr-sec-body, .mob-form .mgr-sec-hint { padding-inline-start: 14px; }
+  .mob-form .mgr-sec-head { padding: 13px 14px; gap: 10px; }
+  .mob-form .mgr-sec-head .sum { display: none; }
   .rule-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); font-size: 12.5px; }
   .rule-row.iron { background: color-mix(in oklab, oklch(0.45 0.18 300) 9%, transparent); border-color: color-mix(in oklab, oklch(0.45 0.18 300) 35%, transparent); }
   .rule-row .act { margin-inline-start: auto; display: flex; gap: 2px; }
@@ -5651,7 +5767,7 @@ function PeopleScreen({ employees, onEmployeesChange, requests, onRequestsChange
 }
 
 // ---- HamburgerMenu ----
-function HamburgerMenu({ screen, onNavigate }) {
+function HamburgerMenu({ screen, onNavigate, onMobileView }) {
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef(null);
 
@@ -5685,6 +5801,11 @@ function HamburgerMenu({ screen, onNavigate }) {
           <button className={'ham-item' + (screen === 'settings' ? ' active' : '')} onClick={() => nav('settings')}>
             ⚙ הגדרות
           </button>
+          {onMobileView && (
+            <button className="ham-item" onClick={() => { setOpen(false); onMobileView(); }}>
+              📱 תצוגת מובייל
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -6681,8 +6802,404 @@ function DraftTab({ draft, isActive, onSelect, onRename, onDelete }) {
   );
 }
 
+// ===== גרסת מובייל למשבץ =====
+// נפתחת אוטומטית במסך צר (טלפון), או בבחירה (?view=mobile / ?view=desktop, או מהתפריט — נשמר בדפדפן).
+// אותו App, אותם נתונים ואותה שמירה — רק תצוגה אחרת: סידור לפי יום (עריכת משבצות, גם בטיוטה פתוחה
+// וגם בסידור שפורסם), ועובדים (הוספה, הגדרות משבץ, והאפליקציה של העובד עצמה — כמו להיכנס בשמו).
+const MOBILE_Q = '(max-width: 760px)';
+function useMobileView() {
+  const readForced = () => {
+    try {
+      const p = new URLSearchParams(window.location.search).get('view');
+      if (p === 'mobile' || p === 'desktop') return p;
+      const s = localStorage.getItem('mishmarot-view');
+      if (s === 'mobile' || s === 'desktop') return s;
+    } catch (_) {}
+    return null;
+  };
+  const [forced, setForced] = React.useState(readForced);
+  const [narrow, setNarrow] = React.useState(() => (window.matchMedia ? window.matchMedia(MOBILE_Q).matches : window.innerWidth <= 760));
+  React.useEffect(() => {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia(MOBILE_Q);
+    const h = () => setNarrow(mq.matches);
+    mq.addEventListener ? mq.addEventListener('change', h) : mq.addListener(h);
+    return () => (mq.removeEventListener ? mq.removeEventListener('change', h) : mq.removeListener(h));
+  }, []);
+  // v = 'mobile' | 'desktop' | null (אוטומטי לפי רוחב המסך)
+  const setView = (v) => {
+    try { v ? localStorage.setItem('mishmarot-view', v) : localStorage.removeItem('mishmarot-view'); } catch (_) {}
+    setForced(v);
+  };
+  return { isMobile: forced ? forced === 'mobile' : narrow, narrow, setView };
+}
+
+const MOB_AV = {
+  high: { label: 'מעדיף', cls: 'av-high' },
+  can: { label: 'יכול', cls: 'av-can' },
+  unavailable: { label: 'לא יכול', cls: 'av-no' },
+};
+
+function MobSheet({ title, sub, onClose, children, tall }) {
+  React.useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return ReactDOM.createPortal(
+    <div className="mob-sheet-bg" onClick={onClose}>
+      <div className={'mob-sheet' + (tall ? ' tall' : '')} dir="rtl" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={title}>
+        <div className="mob-sheet-grip" />
+        <div className="mob-sheet-head">
+          <div style={{ minWidth: 0 }}>
+            <div className="t">{title}</div>
+            {sub && <div className="s">{sub}</div>}
+          </div>
+          <button className="mob-x" onClick={onClose} aria-label="סגירה">×</button>
+        </div>
+        <div className="mob-sheet-body">{children}</div>
+      </div>
+    </div>, document.body);
+}
+
+// בחירת עובד למשבצת: מקובצים לפי מה שסימנו לאותה משמרת. "לא יכול"/חופשה חסומים, אלא אם "שיבוץ חופשי" דלוק
+function MobPicker({ m, ctx, onClose }) {
+  const AD = window.ShiftData;
+  const [q, setQ] = React.useState('');
+  const { day, shift, replaceId } = ctx;
+  const sch = m.currentDraft?.schedule || {};
+  const inSlot = sch[day]?.[shift.id] || [];
+  const dayShifts = AD.shiftTypesFor(day, m.shiftSettings).filter((s) => !s.continuation);
+  const rows = [...m.employees].sort(window.byFirstName)
+    .filter((e) => !inSlot.includes(e.id) && (!q.trim() || (e.name || '').includes(q.trim())))
+    .map((e) => {
+      const vac = AD.isVacationOn(e.id, day);
+      const av = vac ? 'unavailable' : AD.availabilityOn(e.id, day, shift.id);
+      const other = dayShifts.filter((s) => s.id !== shift.id && (sch[day]?.[s.id] || []).includes(e.id)).map((s) => s.name);
+      return { e, av, vac, other, n: window.ShiftEngine.countShifts(sch, e.id), blocked: av === 'unavailable' && !m.freeAssignMode };
+    });
+  const groups = [
+    ['מעדיפים את המשמרת', rows.filter((r) => r.av === 'high')],
+    ['יכולים', rows.filter((r) => r.av === 'can')],
+    ['לא סימנו', rows.filter((r) => !r.av)],
+    [m.freeAssignMode ? 'לא יכולים (שיבוץ חופשי דלוק)' : 'לא יכולים', rows.filter((r) => r.av === 'unavailable')],
+  ];
+  const pick = (r) => {
+    if (r.blocked) return;
+    if (replaceId) m.replaceChip({ dStr: day, shiftId: shift.id }, replaceId, r.e.id);
+    else m.assign(day, shift.id, r.e.id);
+    m.toast(`${r.e.name} ${replaceId ? 'הוחלף/ה' : 'שובץ/ה'} ב${shift.name} · ${window.ShiftData.shortDate(day)}`);
+    onClose();
+  };
+  const replacedName = replaceId ? m.employees.find((e) => e.id === replaceId)?.name : null;
+  return (
+    <MobSheet tall onClose={onClose} title={replacedName ? `החלפת ${replacedName}` : `הוספה ל${shift.name}`}
+      sub={`יום ${window.ShiftData.HEB_DAYS[window.ShiftData.weekdayOf(day)]} ${window.ShiftData.shortDate(day)} · \u2066${shift.start}–${shift.end}\u2069`}>
+      <input className="mob-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש עובד" aria-label="חיפוש עובד" />
+      {groups.map(([label, list]) => list.length > 0 && (
+        <div key={label}>
+          <div className="mob-group">{label} <span>{list.length}</span></div>
+          {list.map((r) => (
+            <button key={r.e.id} className={'mob-pick' + (r.blocked ? ' blocked' : '')} onClick={() => pick(r)} disabled={r.blocked}>
+              <window.Avatar emp={r.e} size={34} />
+              <span className="nm">
+                <b>{r.e.name}</b>
+                <small>
+                  {r.n}/{r.e.max ?? 14} בחודש
+                  {r.other.length > 0 && <span className="warn"> · כבר ב{r.other.join(', ')} באותו יום</span>}
+                </small>
+              </span>
+              {r.vac ? <span className="mob-av av-no">🏖️ חופשה</span> : r.av && <span className={'mob-av ' + MOB_AV[r.av].cls}>{MOB_AV[r.av].label}</span>}
+              {r.blocked && <span aria-hidden="true">🔒</span>}
+            </button>
+          ))}
+        </div>
+      ))}
+      {rows.length === 0 && <div className="mob-empty">אין עובדים שמתאימים לחיפוש</div>}
+    </MobSheet>
+  );
+}
+
+function MobSchedule({ m, openMenu }) {
+  const AD = window.ShiftData;
+  const d = m.currentDraft;
+  const dates = d ? m.datesForDraft(d) : [];
+  const today = AD.dateStr(new Date());
+  const [day, setDay] = React.useState(null);
+  const [picker, setPicker] = React.useState(null);
+  const stripRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!dates.length) { if (day) setDay(null); return; }
+    if (!dates.includes(day)) setDay(dates.includes(today) ? today : dates[0]);
+  }, [d?.id, dates.length, dates[0]]);
+  React.useEffect(() => {
+    const el = stripRef.current?.querySelector('.on');
+    if (el) el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [day]);
+  const sch = d?.schedule || {};
+  const shiftsOf = (ds) => AD.orderShifts(AD.shiftTypesFor(ds, m.shiftSettings), m.shiftSettings?.dayOrder?.[ds]);
+  const missingOn = (ds) => shiftsOf(ds).filter((s) => !s.continuation && m.knownIn(sch[ds]?.[s.id]).length < (s.required || 1)).length;
+  const idx = dates.indexOf(day);
+  const empName = (id) => m.employees.find((e) => e.id === id)?.name;
+
+  if (!d) {
+    return (
+      <div className="mob-empty-state">
+        <div className="mob-empty-mark">מ</div>
+        <h2>אין עדיין סידור ל{AD.monthLabel(m.currentMonth)}</h2>
+        <p>טיוטה חדשה נפתחת מיד לעובדים להגשת בקשות.</p>
+        <button className="btn btn-primary" onClick={m.requestNewDraft}>＋ טיוטה חדשה</button>
+      </div>
+    );
+  }
+  return (
+    <>
+      <div className="mob-strip" ref={stripRef}>
+        {dates.map((ds) => {
+          const miss = missingOn(ds);
+          const wd = AD.weekdayOf(ds);
+          return (
+            <button key={ds} className={'mob-day' + (ds === day ? ' on' : '') + (wd >= 5 ? ' we' : '') + (ds === today ? ' today' : '')} onClick={() => setDay(ds)}>
+              <small>{'אבגדהוש'[wd]}׳</small>
+              <b>{AD.parseDate(ds).getDate()}</b>
+              <i className={miss ? 'miss' : 'ok'} aria-label={miss ? `חסרות ${miss}` : 'מלא'} />
+            </button>
+          );
+        })}
+      </div>
+      {day && (
+        <div className="mob-dayview">
+          <div className="mob-dayhead">
+            <button className="mob-nav" disabled={idx <= 0} onClick={() => setDay(dates[idx - 1])} aria-label="יום קודם">‹</button>
+            <div className="mob-daytitle">
+              <b>יום {AD.HEB_DAYS[AD.weekdayOf(day)]}, {AD.parseDate(day).getDate()} ב{AD.monthLabel(day.slice(0, 7)).split(' ')[0]}</b>
+              <small>{missingOn(day) ? `חסרות ${missingOn(day)} משמרות` : 'כל המשמרות מאוישות'}</small>
+            </div>
+            <button className="mob-nav" disabled={idx >= dates.length - 1} onClick={() => setDay(dates[idx + 1])} aria-label="יום הבא">›</button>
+          </div>
+          {shiftsOf(day).map((s) => {
+            if (s.continuation) {
+              const ids = sch[s.originDate]?.[s.id] || [];
+              return (
+                <div key={s.id + '-c'} className="mob-cont">↩ {s.name} — המשך מ{AD.shortDate(s.originDate)}{ids.length ? ': ' + ids.map(empName).filter(Boolean).join(', ') : ''}</div>
+              );
+            }
+            const ids = sch[day]?.[s.id] || [];
+            const known = m.knownIn(ids);
+            const ghosts = ids.filter((id) => !known.includes(id));
+            const req = s.required || 1;
+            const full = known.length >= req;
+            return (
+              <div key={s.id} className={'mob-shift' + (full ? ' full' : ' missing')}>
+                <div className="mob-shift-head">
+                  <b>{s.name}</b>
+                  <span className="hrs">{s.start}–{s.end}</span>
+                  <span className={'mob-cap' + (full ? ' ok' : '')}>{full ? `${known.length}/${req}` : `חסר ${req - known.length}`}</span>
+                </div>
+                {known.map((id) => {
+                  const e = m.employees.find((x) => x.id === id);
+                  const av = AD.availabilityOn(id, day, s.id);
+                  const issues = m.conflicts[`${day}|${s.id}|${id}`] || [];
+                  return (
+                    <div key={id} className={'mob-chip' + (issues.length ? ' conflict' : '')}>
+                      <window.Avatar emp={e} size={30} />
+                      <span className="nm">
+                        <b>{e?.name || '(עובד ללא שם)'}</b>
+                        {issues.length > 0 && <small className="warn">⚠ {issues.join(' · ')}</small>}
+                      </span>
+                      {av && <span className={'mob-av ' + MOB_AV[av].cls}>{MOB_AV[av].label}</span>}
+                      {m.editable && <>
+                        <button className="mob-ic" onClick={() => setPicker({ day, shift: s, replaceId: id })} aria-label={'החלפת ' + (e?.name || '')}>⇄</button>
+                        <button className="mob-ic danger" onClick={() => { m.remove(day, s.id, id); m.toast(`${e?.name || ''} הוסר/ה מ${s.name}`); }} aria-label={'הסרת ' + (e?.name || '')}>×</button>
+                      </>}
+                    </div>
+                  );
+                })}
+                {ghosts.map((id) => (
+                  <div key={id} className="mob-chip ghost">
+                    <span className="nm"><b>⚠ עובד שלא קיים</b><small>לא נחשב כשיבוץ</small></span>
+                    {m.editable && <button className="mob-ic danger" onClick={() => m.remove(day, s.id, id)} aria-label="הסרה">×</button>}
+                  </div>
+                ))}
+                {!full && m.editable && (
+                  <button className="mob-add" onClick={() => setPicker({ day, shift: s })}>＋ הוספת עובד</button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {picker && <MobPicker m={m} ctx={picker} onClose={() => setPicker(null)} />}
+    </>
+  );
+}
+
+function MobEmployee({ m, emp, onBack }) {
+  const [tab, setTab] = React.useState('app');
+  const entry = (m.requests[emp.id] || {})[m.currentMonth] || null;
+  const st = empMonthStatus(entry);
+  const vacationDates = [];
+  Object.values(m.requests[emp.id] || {}).forEach((r) => vacationDates.push(...(r.vacation || [])));
+  return (
+    <div className="mob-emp">
+      <div className="mob-emp-head">
+        <button className="mob-back" onClick={onBack}>‹ עובדים</button>
+        <window.Avatar emp={emp} size={32} />
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <b className="nm">{emp.name}</b>
+          <div><StatusPill st={st} /></div>
+        </div>
+      </div>
+      {entry?.managerNote && (
+        <div className="mob-note"><span>💬</span><span>{entry.managerNote}</span></div>
+      )}
+      <div className="mob-seg">
+        <button className={tab === 'app' ? 'on' : ''} onClick={() => setTab('app')}>📱 האפליקציה</button>
+        <button className={tab === 'mgr' ? 'on' : ''} onClick={() => setTab('mgr')}>⚙ הגדרות משבץ</button>
+      </div>
+      {tab === 'app' ? (
+        <iframe key={emp.id} className="mob-frame" src={workerAppUrl(emp.id, true)} title={'אפליקציית העובדים — ' + emp.name} />
+      ) : (
+        <div className="mob-form">
+          <EmployeeProfileForm key={emp.id} emp={emp} prefs={m.prefs} requestCriteria={m.requestCriteria} adminKey={m.adminKey} isNew={false}
+            vacationDates={vacationDates} onSave={m.saveEmployee} onCancel={() => {}}
+            onDelete={(id) => { if (m.deleteEmployee(id)) onBack(); }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MobPeople({ m }) {
+  const [q, setQ] = React.useState('');
+  const [openId, setOpenId] = React.useState(null);
+  const [adding, setAdding] = React.useState(false);
+  const rows = [...m.employees].sort(window.byFirstName).map((emp) => {
+    const entry = (m.requests[emp.id] || {})[m.currentMonth] || null;
+    return { emp, entry, st: empMonthStatus(entry) };
+  });
+  const shown = rows.filter((r) => !q.trim() || (r.emp.name || '').includes(q.trim()));
+  const submitted = rows.filter((r) => r.st.key === 'submitted').length;
+  const openEmp = m.employees.find((e) => e.id === openId);
+  if (openEmp) return <MobEmployee m={m} emp={openEmp} onBack={() => setOpenId(null)} />;
+  if (adding) {
+    return (
+      <div className="mob-emp">
+        <div className="mob-emp-head">
+          <button className="mob-back" onClick={() => setAdding(false)}>‹ עובדים</button>
+          <b className="nm" style={{ flex: 1 }}>עובד חדש</b>
+        </div>
+        <div className="mob-form">
+          <EmployeeProfileForm emp={null} prefs={m.prefs} requestCriteria={m.requestCriteria} adminKey={m.adminKey} isNew
+            vacationDates={[]} onSave={(rec, prefsPatch) => { m.saveEmployee(rec, prefsPatch); setAdding(false); m.toast(`${rec.name} נוסף/ה לעובדים`); }}
+            onCancel={() => setAdding(false)} onDelete={() => {}} />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="mob-people">
+      <div className="mob-people-top">
+        <div className="mob-sum"><b>{submitted}</b> מתוך {rows.length} הגישו ל{window.ShiftData.monthLabel(m.currentMonth)}</div>
+        <button className="btn btn-primary" onClick={() => setAdding(true)}>＋ עובד חדש</button>
+      </div>
+      <input className="mob-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש עובד" aria-label="חיפוש עובד" />
+      {(m.pendingEmps || []).length > 0 && (
+        <div className="mob-pending">
+          <div className="mob-group">ממתינים לאישור <span>{m.pendingEmps.length}</span></div>
+          {m.pendingEmps.map((p) => (
+            <div key={p.id} className="mob-row">
+              <span className="nm"><b>{p.name || '(ללא שם)'}</b><small dir="ltr">{p.email}</small></span>
+              <button className="btn btn-primary" onClick={() => m.approvePending(p)}>אישור</button>
+              <button className="btn" onClick={() => m.rejectPending(p)}>דחייה</button>
+            </div>
+          ))}
+        </div>
+      )}
+      {shown.map(({ emp, entry, st }) => (
+        <button key={emp.id} className={'mob-row' + (st.key === 'submitted' ? ' sub' : '')} onClick={() => setOpenId(emp.id)}>
+          <window.Avatar emp={emp} size={36} />
+          <span className="nm"><b>{emp.name}</b><span><StatusPill st={st} /></span></span>
+          {entry?.managerNote && <span className="ppl-msg">💬</span>}
+          <span className="chev" aria-hidden="true">‹</span>
+        </button>
+      ))}
+      {shown.length === 0 && <div className="mob-empty">אין עובדים שמתאימים לחיפוש</div>}
+    </div>
+  );
+}
+
+function MobileManager({ m }) {
+  const AD = window.ShiftData;
+  const [tab, setTab] = React.useState('schedule');
+  const [menu, setMenu] = React.useState(false);
+  const d = m.currentDraft;
+  const act = (fn) => () => { setMenu(false); fn(); };
+  return (
+    <div className="mob" dir="rtl">
+      <header className="mob-top">
+        <div className="mob-top-row">
+          <span className="brand-badge" aria-hidden="true" style={{ width: 30, height: 30, fontSize: 17, borderRadius: 9 }}>מ</span>
+          <span className="mob-brand">משמרות <span className="brand-accent">המהפכה</span></span>
+          <span style={{ flex: 1 }} />
+          {m.syncStatus === 'saving' && <span className="mob-sync">שומר…</span>}
+          {m.syncStatus === 'error' && <span className="mob-sync err">⚠ שגיאת שמירה</span>}
+          <button className="mob-menu-btn" onClick={() => setMenu(true)} aria-label="פעולות">⋯</button>
+        </div>
+        <div className="mob-month">
+          <button className="mob-nav" onClick={() => m.navigateMonth(-1)} aria-label="חודש קודם">‹</button>
+          <h1>{AD.monthLabel(m.currentMonth)}</h1>
+          <button className="mob-nav" onClick={() => m.navigateMonth(1)} aria-label="חודש הבא">›</button>
+        </div>
+        {tab === 'schedule' && d && (
+          <div className="mob-drafts">
+            {m.monthDrafts.map((x) => (
+              <button key={x.id} className={'mob-draft' + (x.id === m.activeDraftId ? ' on' : '')} onClick={() => m.selectDraft(x.id)}>
+                {x.name} <small>{STATUS_META[x.status]?.label}</small>
+              </button>
+            ))}
+            {m.openSlotCount > 0 && <span className="mob-missing">⚠ {m.openSlotCount} חסרות</span>}
+          </div>
+        )}
+        {tab === 'schedule' && m.freeAssignMode && <div className="mob-banner danger">🔓 שיבוץ חופשי דלוק — "לא יכול" לא חוסם</div>}
+        {tab === 'schedule' && d && m.ghostCount > 0 && (
+          <div className="mob-banner danger">⚠ {m.ghostCount} שיבוצים של עובד שלא קיים <button onClick={m.cleanGhosts}>ניקוי</button></div>
+        )}
+      </header>
+      <main className="mob-main">
+        {tab === 'schedule' ? <MobSchedule m={m} /> : <MobPeople m={m} />}
+      </main>
+      <nav className="mob-tabs">
+        <button className={tab === 'schedule' ? 'on' : ''} onClick={() => setTab('schedule')}><span>📅</span>סידור</button>
+        <button className={tab === 'people' ? 'on' : ''} onClick={() => setTab('people')}><span>👥</span>עובדים</button>
+      </nav>
+      {menu && (
+        <MobSheet title="פעולות" sub={d ? `על ${d.name} · ${AD.monthLabel(m.currentMonth)}` : AD.monthLabel(m.currentMonth)} onClose={() => setMenu(false)}>
+          {d && (m.status === 'draft' || m.status === 'open') && <>
+            <button className="mob-act" disabled={m.isGenerating} onClick={act(m.runAlgo)}>⚙ שיבוץ אוטומטי</button>
+            <button className="mob-act" disabled={m.isGenerating} onClick={act(m.runShabbatOnly)}>🕯️ שיבוץ שבתות בלבד</button>
+          </>}
+          {d && m.editable && (
+            <button className="mob-act" onClick={act(() => m.setFreeAssignMode((v) => !v))}>{m.freeAssignMode ? '🔓 כיבוי שיבוץ חופשי' : '🔒 שיבוץ חופשי'}</button>
+          )}
+          {d && <button className="mob-act" onClick={act(m.exportPdfTemplate)}>📄 ייצוא PDF</button>}
+          <button className="mob-act" onClick={act(m.requestNewDraft)}>＋ {m.monthDrafts.length ? 'טיוטה נוספת' : 'טיוטה חדשה'}</button>
+          {d && (m.status === 'draft' || m.status === 'open') && (
+            <button className="mob-act primary" onClick={act(() => m.requestPublish(m.activeDraftId))}>אישור ופרסום · {d.name}</button>
+          )}
+          {d && m.status === 'final' && (
+            <button className="mob-act" onClick={act(() => m.requestUnpublish(m.activeDraftId))}>ביטול פרסום</button>
+          )}
+          <button className="mob-act muted" onClick={act(() => m.setView(m.narrow ? 'desktop' : null))}>🖥 תצוגת מחשב</button>
+        </MobSheet>
+      )}
+    </div>
+  );
+}
+
 function App({ auth }) {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const mview = useMobileView(); // טלפון → תצוגת מובייל (MobileManager), עם אותם נתונים ופעולות
   const saved = React.useMemo(loadState, []);
 
   const [currentMonth, setCurrentMonth] = React.useState(saved?.currentMonth || AD.MONTH);
@@ -8116,10 +8633,103 @@ ${JSON.stringify(emptySlots, null, 2)}
 
   const st = STATUS_META[status];
 
+  // חלונות משותפים לתצוגת המחשב ולתצוגת המובייל (יצירת טיוטה, אישורים, סיכומים, הודעות)
+  const sharedOverlays = (<>
+      <GenerateDraftModal open={modalOpen} onClose={() => setModalOpen(false)}
+        onGenerate={(opts) => { (modalMode === 'edit' ? editDraftRange : createDraft)(opts); setModalOpen(false); }}
+        mode={modalMode}
+        month={currentMonth}
+        initialRange={currentDraft?.range || AE.defaultRange(currentMonth)}
+        initialExcluded={modalMode === 'edit' ? (currentDraft?.excluded || []) : []} />
+      <LogDrawer open={logOpen} log={currentDraft?.log || []} onClose={() => setLogOpen(false)} />
+      <SwapApprovalsDrawer open={swapDrawerOpen} onClose={() => setSwapDrawerOpen(false)}
+        requests={swapQueue} employees={employees} shiftSettings={shiftSettings} busy={swapBusy}
+        onRespond={async (id, decision) => {
+          setSwapBusy(id);
+          const res = await window.__db.respondSwap({ requestId: id, role: 'manager', decision, respondedBy: 'manager' });
+          // אם החילוף יושם בפועל, טוענים מחדש drafts/shiftSettings — אחרת השמירה
+          // האוטומטית הבאה של המשבץ תדרוס את השינוי בעותק המקומי הישן שלו
+          if (res?.request?.status === 'approved') {
+            const remote = await window.__db.load();
+            if (remote) {
+              if (Array.isArray(remote.drafts)) setDrafts(remote.drafts);
+              if (remote.shiftSettings) setShiftSettings(mergeSettings(remote.shiftSettings));
+            }
+          }
+          refreshSwapQueue();
+          setSwapBusy(null);
+        }} />
+      <window.SendRemindersModal open={sendRemindersOpen} onClose={() => setSendRemindersOpen(false)}
+        draft={currentDraft} employees={employees} currentMonth={currentMonth} />
+      {confirmBox && (
+        <ConfirmModal title={confirmBox.title} confirmLabel={confirmBox.label} danger={confirmBox.danger}
+          onConfirm={confirmBox.run} onClose={() => setConfirmBox(null)}>{confirmBox.body}</ConfirmModal>
+      )}
+      <window.SmartSummaryModal summary={smartSummary} onClose={() => setSmartSummary(null)} />
+      <window.CriteriaGateModal gate={criteriaGate}
+        onCancel={() => setCriteriaGate(null)}
+        onProceed={() => { const fn = criteriaGate?.proceed; setCriteriaGate(null); if (fn) fn(); }} />
+      {toast && <div className="app-toast" role="status" onClick={() => setToast(null)}>{toast}</div>}
+      {publishModalOpen && (
+        <PublishFinalAtModal
+          onClose={() => setPublishModalOpen(false)}
+          onConfirm={() => { setPublishModalOpen(false); publishDraft(activeDraftId); }}
+        />
+      )}
+      {pendingApproveModal && (
+        <ApprovePendingModal
+          pending={pendingApproveModal}
+          COLORS={['oklch(0.62 0.14 250)','oklch(0.62 0.14 330)','oklch(0.62 0.14 160)','oklch(0.62 0.14 50)','oklch(0.62 0.14 210)','oklch(0.62 0.14 10)','oklch(0.62 0.14 290)','oklch(0.62 0.14 130)']}
+          onClose={() => setPendingApproveModal(null)}
+          onApproved={(newEmp) => {
+            setEmployees(prev => [...prev, newEmp]);
+            setPendingEmps(prev => (prev || []).filter(x => x.id !== pendingApproveModal.id));
+            setPendingApproveModal(null);
+          }}
+        />
+      )}
+
+  </>);
+
+  if (mview.isMobile) {
+    const savePref = (empId, patch) => {
+      setPrefs(p => ({ ...p, [empId]: { ...(p[empId] || {}), ...patch, updated_at: new Date().toISOString() } }));
+      window.__db.saveEmployeePref?.(empId, patch);
+    };
+    const m = {
+      employees, prefs, requests, requestCriteria, adminKey, syncStatus, pendingEmps,
+      currentMonth, navigateMonth, monthDrafts, currentDraft, activeDraftId, selectDraft, status, editable, isGenerating,
+      shiftSettings, datesForDraft, conflicts, openSlotCount, ghostCount, cleanGhosts, knownIn,
+      assign, remove, replaceChip, runAlgo, runShabbatOnly, exportPdfTemplate,
+      requestPublish, requestUnpublish, requestNewDraft, freeAssignMode, setFreeAssignMode,
+      toast: setToast, setView: mview.setView, narrow: mview.narrow,
+      saveEmployee: (rec, prefsPatch) => {
+        setEmployees(prev => prev.find(e => e.id === rec.id) ? prev.map(e => e.id === rec.id ? rec : e) : [...prev, rec]);
+        if (prefsPatch) savePref(rec.id, prefsPatch);
+      },
+      deleteEmployee: (id) => {
+        if (!window.confirm('למחוק עובד זה?')) return false;
+        setEmployees(prev => prev.filter(e => e.id !== id));
+        return true;
+      },
+      approvePending: (p) => setPendingApproveModal(p),
+      rejectPending: async (p) => {
+        if (!window.confirm('לדחות את בקשת ' + (p.name || p.email) + '?')) return;
+        if (await window.__db.rejectPendingEmployee(p.id)) setPendingEmps(prev => (prev || []).filter(x => x.id !== p.id));
+      },
+    };
+    return (
+      <ShiftSettingsCtx.Provider value={shiftSettings}>
+        <MobileManager m={m} />
+        {sharedOverlays}
+      </ShiftSettingsCtx.Provider>
+    );
+  }
+
   return (
     <div className="app" dir="rtl">
       <header className="topbar">
-        <HamburgerMenu screen={screen} onNavigate={setScreen} />
+        <HamburgerMenu screen={screen} onNavigate={setScreen} onMobileView={() => mview.setView(mview.narrow ? null : 'mobile')} />
         <div className="brand" aria-label="משמרות המהפכה">
           <span className="brand-badge" aria-hidden="true">מ</span>
           <span className="brand-name">משמרות <span className="brand-accent">המהפכה</span></span>
@@ -8388,60 +8998,7 @@ ${JSON.stringify(emptySlots, null, 2)}
           onUpdate={updateOverride} onClose={() => setEditTimes(null)} />
       )}
 
-      <GenerateDraftModal open={modalOpen} onClose={() => setModalOpen(false)}
-        onGenerate={(opts) => { (modalMode === 'edit' ? editDraftRange : createDraft)(opts); setModalOpen(false); }}
-        mode={modalMode}
-        month={currentMonth}
-        initialRange={currentDraft?.range || AE.defaultRange(currentMonth)}
-        initialExcluded={modalMode === 'edit' ? (currentDraft?.excluded || []) : []} />
-      <LogDrawer open={logOpen} log={currentDraft?.log || []} onClose={() => setLogOpen(false)} />
-      <SwapApprovalsDrawer open={swapDrawerOpen} onClose={() => setSwapDrawerOpen(false)}
-        requests={swapQueue} employees={employees} shiftSettings={shiftSettings} busy={swapBusy}
-        onRespond={async (id, decision) => {
-          setSwapBusy(id);
-          const res = await window.__db.respondSwap({ requestId: id, role: 'manager', decision, respondedBy: 'manager' });
-          // אם החילוף יושם בפועל, טוענים מחדש drafts/shiftSettings — אחרת השמירה
-          // האוטומטית הבאה של המשבץ תדרוס את השינוי בעותק המקומי הישן שלו
-          if (res?.request?.status === 'approved') {
-            const remote = await window.__db.load();
-            if (remote) {
-              if (Array.isArray(remote.drafts)) setDrafts(remote.drafts);
-              if (remote.shiftSettings) setShiftSettings(mergeSettings(remote.shiftSettings));
-            }
-          }
-          refreshSwapQueue();
-          setSwapBusy(null);
-        }} />
-      <window.SendRemindersModal open={sendRemindersOpen} onClose={() => setSendRemindersOpen(false)}
-        draft={currentDraft} employees={employees} currentMonth={currentMonth} />
-      {confirmBox && (
-        <ConfirmModal title={confirmBox.title} confirmLabel={confirmBox.label} danger={confirmBox.danger}
-          onConfirm={confirmBox.run} onClose={() => setConfirmBox(null)}>{confirmBox.body}</ConfirmModal>
-      )}
-      <window.SmartSummaryModal summary={smartSummary} onClose={() => setSmartSummary(null)} />
-      <window.CriteriaGateModal gate={criteriaGate}
-        onCancel={() => setCriteriaGate(null)}
-        onProceed={() => { const fn = criteriaGate?.proceed; setCriteriaGate(null); if (fn) fn(); }} />
-      {toast && <div className="app-toast" role="status" onClick={() => setToast(null)}>{toast}</div>}
-      {publishModalOpen && (
-        <PublishFinalAtModal
-          onClose={() => setPublishModalOpen(false)}
-          onConfirm={() => { setPublishModalOpen(false); publishDraft(activeDraftId); }}
-        />
-      )}
-      {pendingApproveModal && (
-        <ApprovePendingModal
-          pending={pendingApproveModal}
-          COLORS={['oklch(0.62 0.14 250)','oklch(0.62 0.14 330)','oklch(0.62 0.14 160)','oklch(0.62 0.14 50)','oklch(0.62 0.14 210)','oklch(0.62 0.14 10)','oklch(0.62 0.14 290)','oklch(0.62 0.14 130)']}
-          onClose={() => setPendingApproveModal(null)}
-          onApproved={(newEmp) => {
-            setEmployees(prev => [...prev, newEmp]);
-            setPendingEmps(prev => (prev || []).filter(x => x.id !== pendingApproveModal.id));
-            setPendingApproveModal(null);
-          }}
-        />
-      )}
-
+      {sharedOverlays}
       <TweaksPanel>
         <TweakSection label="צבעים — כל האפליקציה" />
         <TweakColor label="צבע ראשי" value={t.accent} options={TWEAK_ACCENTS} onChange={v => setTweak('accent', v)} />

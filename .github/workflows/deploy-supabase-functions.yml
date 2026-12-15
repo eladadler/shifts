@@ -23,9 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # גרסה קבועה: עם "latest" השלב שואל את GitHub מה הגרסה האחרונה בלי טוקן, ונופל על
+      # "rate limit exceeded" — כך נכשלו הפריסות של 1.11 ו-15.12. גרסה קבועה נמשכת ישירות.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.119.0
 
       # --no-verify-jwt: הקרון קורא לפונקציה עם מפתח publishable, שאינו JWT מדור קודם.
       # בלי זה הפריסה הייתה מחזירה את אימות ה-JWT וכל הרצה הייתה נכשלת ב-401.

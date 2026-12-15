@@ -23,8 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # גרסה קבועה: עם "latest" השלב שואל את GitHub מה הגרסה האחרונה בלי טוקן, ונופל על
-      # "rate limit exceeded" — כך נכשלו הפריסות של 1.11 ו-15.12. גרסה קבועה נמשכת ישירות.
+      # גרסה קבועה: עם "latest" השלב שואל את GitHub מה הגרסה האחרונה בלי טוקן, ולפעמים נופל על
+      # "rate limit exceeded" (15.12). גרסה קבועה נמשכת ישירות.
+      # הפריסה עצמה צריכה סוד SUPABASE_ACCESS_TOKEN בתוקף — "Invalid access token" = לחדש אותו.
       - uses: supabase/setup-cli@v1
         with:
           version: 2.119.0

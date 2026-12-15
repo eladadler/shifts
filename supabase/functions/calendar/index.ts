@@ -212,11 +212,21 @@ function personTimes(dateStr: string, def: any, empId: string): { start: Date; e
     }
     start = new Date(best)
   }
+  // סיום אישי = המופע הקרוב ביותר לסיום המשמרת (גם במשמרת רב-יומית) — זהה למשבץ ולאפליקציית העובד
   let end = block.end
   if (p.end) {
-    const sd = dateStrOf(start)
-    end = atTime(sd, p.end)
-    if (end <= start) end = atTime(addDaysStr(sd, 1), p.end)
+    const DAY = 864e5
+    const cand = atTime(dateStrOf(block.end), p.end).getTime()
+    let best = cand
+    for (const c of [cand - DAY, cand + DAY]) {
+      if (Math.abs(c - block.end.getTime()) < Math.abs(best - block.end.getTime())) best = c
+    }
+    end = new Date(best)
+    if (end <= start) {
+      const sd = dateStrOf(start)
+      end = atTime(sd, p.end)
+      if (end <= start) end = atTime(addDaysStr(sd, 1), p.end)
+    }
   }
   if (end <= start) end = new Date(start.getTime() + 36e5)
   return { start, end }

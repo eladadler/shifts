@@ -963,6 +963,30 @@
   .mob-form .mgr-sec-body, .mob-form .mgr-sec-hint { padding-inline-start: 14px; }
   .mob-form .mgr-sec-head { padding: 13px 14px; gap: 10px; }
   .mob-form .mgr-sec-head .sum { display: none; }
+  /* --- שעות בפועל (ActualHoursDialog) --- */
+  .chip-hours { font-size: 11px; }
+  .hrs { display: flex; flex-direction: column; gap: 12px; }
+  .hrs-planned { font-size: 13px; color: var(--ink-2); }
+  .hrs-sec { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .hrs-h { font-size: 14px; font-weight: 800; }
+  .hrs-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hrs-delta { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+  .hrs-delta.plus, .hrs-sum .plus { color: var(--ok); }
+  .hrs-delta.minus, .hrs-sum .minus { color: var(--warn); }
+  .hrs-steps { display: flex; gap: 5px; flex-wrap: wrap; }
+  .hrs-step { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .hrs-step.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .hrs-acc { display: flex; flex-direction: column; gap: 5px; padding-top: 4px; }
+  .hrs-acc-t { font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
+  .hrs-opt { display: flex; align-items: baseline; gap: 8px; text-align: start; border: 1.5px solid var(--line); background: var(--surface); border-radius: 11px; padding: 8px 11px; font: inherit; color: var(--ink); cursor: pointer; }
+  .hrs-opt b { font-size: 14px; }
+  .hrs-opt small { font-size: 12px; color: var(--ink-3); }
+  .hrs-opt.on { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 9%, var(--surface)); }
+  .hrs-none { font-size: 12px; color: var(--ink-3); }
+  .hrs-sum { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 14px; padding: 10px 12px; border-radius: 12px; background: color-mix(in oklab, var(--accent) 8%, var(--surface)); }
+  .hrs-info { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; background: var(--surface-2); border-radius: 10px; padding: 8px 11px; }
+  .hrs-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; }
+  .hrs-mob { color: var(--accent) !important; font-weight: 700; }
   .rule-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); font-size: 12.5px; }
   .rule-row.iron { background: color-mix(in oklab, oklch(0.45 0.18 300) 9%, transparent); border-color: color-mix(in oklab, oklch(0.45 0.18 300) 35%, transparent); }
   .rule-row .act { margin-inline-start: auto; display: flex; gap: 2px; }
@@ -1653,12 +1677,10 @@ async function sendWebPush(subJson, vapidPublicKey, vapidPrivateKeyJwk) {
     const p = shift?._per?.[empId];
     if (!p || (!p.start && !p.end)) return block;
     const start = p.start ? nearestClock(block.start, p.start) : block.start;
-    let end = block.end;
-    if (p.end) {
-      const sd = dateStr(start);
-      end = atTime(sd, p.end);
-      if (end <= start) end = atTime(addDays(sd, 1), p.end);
-    }
+    // סיום אישי = המופע של השעה הקרוב ביותר לסיום המשמרת (כמו ההתחלה) — כך גם במשמרת רב-יומית
+    // (שבת ארוכה שישי→שבת) "18:00" נופל על השבת ולא על יום שישי
+    let end = p.end ? nearestClock(block.end, p.end) : block.end;
+    if (end <= start && p.end) { const sd = dateStr(start); end = atTime(sd, p.end); if (end <= start) end = atTime(addDays(sd, 1), p.end); }
     if (end <= start) end = new Date(start.getTime() + 36e5);
     return { start, end };
   };
@@ -3146,7 +3168,7 @@ function Avatar({ emp, size = 22 }) {
   );
 }
 
-function ShiftChip({ emp, dStr, shiftId, shift, conflicts, editable, onRemove, onDragChipStart, onDragEnd, canDropOn, onSwap, onReplace }) {
+function ShiftChip({ emp, dStr, shiftId, shift, conflicts, editable, onRemove, onDragChipStart, onDragEnd, canDropOn, onSwap, onReplace, onHours }) {
   const key = `${dStr}|${shiftId}|${emp.id}`;
   const issues = conflicts[key] || [];
   const [showTip, setShowTip] = React.useState(false);
@@ -3162,6 +3184,7 @@ function ShiftChip({ emp, dStr, shiftId, shift, conflicts, editable, onRemove, o
   };
   // שעות אישיות מוצגות רק כשהן נבדלות מהבלוק
   const own = shift && D.hasPersonTimes(shift, emp.id) ? D.personTimes(dStr, shift, emp.id) : null;
+  const hoursNote = hoursNoteOf(shift, emp.id);
 
   const handleDragStart = (e) => {
     e.stopPropagation();
@@ -3184,9 +3207,9 @@ function ShiftChip({ emp, dStr, shiftId, shift, conflicts, editable, onRemove, o
       <Avatar emp={emp} size={20} />
       <span className="chip-name">{emp.name || '(עובד ללא שם)'}</span>
       {own && (
-        <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--accent)', background: 'color-mix(in oklab, var(--accent) 12%, transparent)',
+        <span title={hoursNote || 'שעות בפועל'} style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--accent)', background: 'color-mix(in oklab, var(--accent) 12%, transparent)',
           borderRadius: 999, padding: '1px 6px', flexShrink: 0, whiteSpace: 'nowrap', direction: 'ltr' }}>
-          {D.fmtHM(own.start)}–{D.fmtHM(own.end)}
+          {hoursNote ? '⇄ ' : ''}{D.fmtHM(own.start)}–{D.fmtHM(own.end)}
         </span>
       )}
       {issues.length > 0 && (
@@ -3206,6 +3229,9 @@ function ShiftChip({ emp, dStr, shiftId, shift, conflicts, editable, onRemove, o
           )}
         </span>
       )}
+      {editable && onHours && (
+        <button className="chip-x chip-hours" title="שעות בפועל — הקדמה / הארכה" onClick={(e) => { e.stopPropagation(); onHours(dStr, shiftId, emp.id); }}>⏱</button>
+      )}
       {editable && (
         <button className="chip-x" title="הסרה מהמשמרת" onClick={(e) => { e.stopPropagation(); onRemove(dStr, shiftId, emp.id); }}>×</button>
       )}
@@ -3213,7 +3239,7 @@ function ShiftChip({ emp, dStr, shiftId, shift, conflicts, editable, onRemove, o
   );
 }
 
-function ShiftSlot({ dStr, shift, emps, conflicts, editable, draggingEmp, focusedEmpId, isContinuation, onAssign, onRemove, onEditTimes, onSelectShift, onMoveChip, onSwapChips, onReplaceChip, onDragChipStart, onDragEnd, slotKey, slotDragKey, onSlotDragStart, onSlotDragEnd, onSlotDropReorder }) {
+function ShiftSlot({ dStr, shift, emps, conflicts, editable, draggingEmp, focusedEmpId, isContinuation, onAssign, onRemove, onEditTimes, onEditHours, onSelectShift, onMoveChip, onSwapChips, onReplaceChip, onDragChipStart, onDragEnd, slotKey, slotDragKey, onSlotDragStart, onSlotDragEnd, onSlotDropReorder }) {
   const openTimes = onEditTimes ? () => onEditTimes(dStr, shift.id, null) : null;
   const [over, setOver] = React.useState(false);
   const hasConflict = emps.some((id) => (conflicts[`${dStr}|${shift.id}|${id}`] || []).length);
@@ -3307,7 +3333,7 @@ function ShiftSlot({ dStr, shift, emps, conflicts, editable, draggingEmp, focuse
                 editable={editable} onRemove={onRemove}
                 onDragChipStart={onDragChipStart} onDragEnd={onDragEnd}
                 canDropOn={editable && !slotDragActive && !!draggingEmp && draggingEmp !== id}
-                onSwap={onSwapChips} onReplace={onReplaceChip} />
+                onSwap={onSwapChips} onReplace={onReplaceChip} onHours={onEditHours} />
             );
           })}
           {ghosts.map((id) => (
@@ -3508,6 +3534,197 @@ function ShiftTimesDialog({ ctx, settings, schedule, onUpdate, onClose }) {
           <button className="btn" onClick={() => onUpdate(dStr, shiftId, () => null)}>ביטול כל הדריסות</button>
           <div className="modal-actions"><button className="btn btn-primary" onClick={onClose}>סגירה</button></div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== שעות בפועל של מלווה: הקדמה / הארכה, ועל חשבון מי =====
+// נשמר בדריסות של אותו תאריך-משמרת (shiftSettings._overrides[dStr][shiftId].per[empId]):
+//   start / end — השעות בפועל של המלווה (personTimes מחשב מהן את השעות לכל צרכן: לוח, עובדים, יומן, דו"ח)
+//   earlyFor = { emp, ds, sid } — הקדים/ה על חשבון מלווה מהמשמרת שלפני (שסיים/ה מוקדם יותר)
+//   lateFor  = { emp, ds, sid } — האריך/ה על חשבון מלווה מהמשמרת שאחרי (שהתחיל/ה מאוחר יותר)
+// ואצל המלווה השני: end + endBy (סיים מוקדם לטובת…) / start + startBy (התחיל מאוחר לטובת…).
+const fmtDur = (mins) => {
+  const a = Math.abs(Math.round(mins));
+  const h = Math.floor(a / 60), m = a % 60;
+  if (!h) return `${m} דק׳`;
+  return m ? `${h}:${String(m).padStart(2, '0')} ש׳` : `${h} ש׳`;
+};
+const HOUR_STEPS = [0, 0.5, 1, 1.5, 2, 3];
+
+// הערה קצרה על השעות בפועל של עובד במשמרת (לתצוגה בלוח ובמובייל), או null
+function hoursNoteOf(shift, empId) {
+  const p = shift?._per?.[empId];
+  if (!p) return null;
+  const nm = (id) => D.empById(id)?.name || 'מלווה אחר';
+  const parts = [];
+  if (p.earlyFor?.emp) parts.push(`הקדמה על חשבון ${nm(p.earlyFor.emp)}`);
+  if (p.lateFor?.emp) parts.push(`הארכה על חשבון ${nm(p.lateFor.emp)}`);
+  if (p.endBy) parts.push(`סיום מוקדם, לטובת ${nm(p.endBy)}`);
+  if (p.startBy) parts.push(`כניסה מאוחרת, לטובת ${nm(p.startBy)}`);
+  return parts.length ? parts.join(' · ') : null;
+}
+
+function ActualHoursDialog({ ctx, settings, schedule, onUpdate, onClose, asSheet }) {
+  const { dStr, shiftId, empId } = ctx;
+  const shift = D.shiftDef(dStr, shiftId, settings);
+  const mine = settings?._overrides?.[dStr]?.[shiftId]?.per?.[empId] || {};
+  const block = shift ? D.shiftTimes(dStr, shift) : null;
+  const cur = shift ? D.personTimes(dStr, shift, empId) : null;
+  const [startHM, setStartHM] = React.useState(cur ? D.fmtHM(cur.start) : '');
+  const [endHM, setEndHM] = React.useState(cur ? D.fmtHM(cur.end) : '');
+  const [earlyFor, setEarlyFor] = React.useState(mine.earlyFor?.emp || '');
+  const [lateFor, setLateFor] = React.useState(mine.lateFor?.emp || '');
+  if (!shift) return null;
+  const emp = D.empById(empId);
+  const nm = (id) => D.empById(id)?.name || id;
+
+  const newStart = D.nearestClock(block.start, startHM || D.fmtHM(block.start));
+  let newEnd = D.nearestClock(block.end, endHM || D.fmtHM(block.end));
+  if (newEnd <= newStart) newEnd = new Date(newStart.getTime() + 36e5);
+  const earlyMin = Math.round((block.start - newStart) / 6e4);
+  const lateMin = Math.round((newEnd - block.end) / 6e4);
+  const plannedMin = Math.round((block.end - block.start) / 6e4);
+  const actualMin = Math.round((newEnd - newStart) / 6e4);
+
+  // מלווים במשמרות שמסתיימות בדיוק בטווח ההקדמה / מתחילות בטווח ההארכה (חפיפה ברצף, לא משמרת מקבילה)
+  const neighbors = [];
+  for (const off of [-1, 0, 1]) {
+    const ds = D.addDays(dStr, off);
+    D.shiftTypesFor(ds, settings).forEach((sh) => {
+      if (sh.continuation || (ds === dStr && sh.id === shiftId)) return;
+      const t = D.shiftTimes(ds, sh);
+      (schedule?.[ds]?.[sh.id] || []).forEach((id) => {
+        if (id !== empId && D.empById(id)) neighbors.push({ id, ds, sid: sh.id, sname: sh.name, t });
+      });
+    });
+  }
+  const earlyCands = earlyMin > 0 ? neighbors.filter((n) => n.t.end <= block.start && n.t.end > newStart) : [];
+  const lateCands = lateMin > 0 ? neighbors.filter((n) => n.t.start >= block.end && n.t.start < newEnd) : [];
+  const eSel = earlyCands.find((c) => c.id === earlyFor) || null;
+  const lSel = lateCands.find((c) => c.id === lateFor) || null;
+
+  const save = () => {
+    // קישורים קודמים — מחזירים את המלווה השני לשעות שלו (רק אם השינוי אצלו נעשה בגלל העובד הזה)
+    const revert = (link, edge, byKey) => {
+      if (!link?.emp) return;
+      onUpdate(link.ds, link.sid, (c) => {
+        const per = { ...(c.per || {}) };
+        const p = { ...(per[link.emp] || {}) };
+        if (p[byKey] === empId) { delete p[edge]; delete p[byKey]; }
+        if (Object.keys(p).length) per[link.emp] = p; else delete per[link.emp];
+        return { ...c, per };
+      });
+    };
+    revert(mine.earlyFor, 'end', 'endBy');
+    revert(mine.lateFor, 'start', 'startBy');
+    onUpdate(dStr, shiftId, (c) => {
+      const per = { ...(c.per || {}) };
+      const p = { ...(per[empId] || {}) };
+      if (earlyMin !== 0) p.start = D.fmtHM(newStart); else delete p.start;
+      if (lateMin !== 0) p.end = D.fmtHM(newEnd); else delete p.end;
+      // שעה שנקבעה כאן ידנית כבר לא "בזכות" מלווה אחר
+      if (cur && D.fmtHM(cur.start) !== D.fmtHM(newStart)) delete p.startBy;
+      if (cur && D.fmtHM(cur.end) !== D.fmtHM(newEnd)) delete p.endBy;
+      if (eSel) p.earlyFor = { emp: eSel.id, ds: eSel.ds, sid: eSel.sid }; else delete p.earlyFor;
+      if (lSel) p.lateFor = { emp: lSel.id, ds: lSel.ds, sid: lSel.sid }; else delete p.lateFor;
+      if (Object.keys(p).length) per[empId] = p; else delete per[empId];
+      return { ...c, per };
+    });
+    if (eSel) onUpdate(eSel.ds, eSel.sid, (c) => ({ ...c, per: { ...(c.per || {}), [eSel.id]: { ...((c.per || {})[eSel.id] || {}), end: D.fmtHM(newStart), endBy: empId } } }));
+    if (lSel) onUpdate(lSel.ds, lSel.sid, (c) => ({ ...c, per: { ...(c.per || {}), [lSel.id]: { ...((c.per || {})[lSel.id] || {}), start: D.fmtHM(newEnd), startBy: empId } } }));
+    onClose();
+  };
+  const reset = () => { setStartHM(D.fmtHM(block.start)); setEndHM(D.fmtHM(block.end)); setEarlyFor(''); setLateFor(''); };
+
+  const Steps = ({ onPick, isOn, sign }) => (
+    <div className="hrs-steps">
+      {HOUR_STEPS.map((h) => (
+        <button key={h} className={'hrs-step' + (isOn(h) ? ' on' : '')} onClick={() => onPick(h)}>
+          {h === 0 ? 'בזמן' : `${sign}${h === 0.5 ? '½' : h === 1.5 ? '1½' : h} ש׳`}
+        </button>
+      ))}
+    </div>
+  );
+  const Account = ({ cands, sel, setSel, edgeText }) => (
+    <div className="hrs-acc">
+      <div className="hrs-acc-t">על חשבון:</div>
+      <button className={'hrs-opt' + (!sel ? ' on' : '')} onClick={() => setSel('')}>
+        <b>אף אחד</b><small>שעות נוספות</small>
+      </button>
+      {cands.map((c) => (
+        <button key={c.ds + c.sid + c.id} className={'hrs-opt' + (sel?.id === c.id ? ' on' : '')} onClick={() => setSel(c.id)}>
+          <b>{nm(c.id)}</b><small>{c.sname} {D.shortDate(c.ds)} · {edgeText(c)}</small>
+        </button>
+      ))}
+      {!cands.length && <div className="hrs-none">אין מלווה במשמרת הצמודה</div>}
+    </div>
+  );
+
+  const body = (
+    <div className="hrs">
+      <div className="hrs-planned">מתוכנן: <b dir="ltr">{D.fmtHM(block.start)}–{D.fmtHM(block.end)}</b> · {fmtDur(plannedMin)}</div>
+      {(mine.endBy || mine.startBy) && <div className="hrs-info">{hoursNoteOf({ _per: { [empId]: mine } }, empId)}</div>}
+
+      <div className="hrs-sec">
+        <div className="hrs-h">⏪ התחלה</div>
+        <div className="hrs-row">
+          <TimeBox value={startHM} custom={earlyMin !== 0} onChange={(v) => v && setStartHM(v)} />
+          <span className={'hrs-delta' + (earlyMin > 0 ? ' plus' : earlyMin < 0 ? ' minus' : '')}>
+            {earlyMin > 0 ? `הקדמה של ${fmtDur(earlyMin)}` : earlyMin < 0 ? `איחור של ${fmtDur(earlyMin)}` : 'בזמן'}
+          </span>
+        </div>
+        <Steps sign="+" isOn={(h) => earlyMin === h * 60} onPick={(h) => setStartHM(D.fmtHM(new Date(block.start - h * 36e5)))} />
+        {earlyMin > 0 && <Account cands={earlyCands} sel={eSel} setSel={setEarlyFor} edgeText={() => `יסיים ב-${D.fmtHM(newStart)}`} />}
+      </div>
+
+      <div className="hrs-sec">
+        <div className="hrs-h">⏩ סיום</div>
+        <div className="hrs-row">
+          <TimeBox value={endHM} custom={lateMin !== 0} onChange={(v) => v && setEndHM(v)} />
+          <span className={'hrs-delta' + (lateMin > 0 ? ' plus' : lateMin < 0 ? ' minus' : '')}>
+            {lateMin > 0 ? `הארכה של ${fmtDur(lateMin)}` : lateMin < 0 ? `יציאה מוקדמת ב-${fmtDur(lateMin)}` : 'בזמן'}
+          </span>
+        </div>
+        <Steps sign="+" isOn={(h) => lateMin === h * 60} onPick={(h) => setEndHM(D.fmtHM(new Date(block.end.getTime() + h * 36e5)))} />
+        {lateMin > 0 && <Account cands={lateCands} sel={lSel} setSel={setLateFor} edgeText={() => `יתחיל ב-${D.fmtHM(newEnd)}`} />}
+      </div>
+
+      <div className="hrs-sum">
+        <span>סה״כ בפועל</span>
+        <b dir="ltr">{D.fmtHM(newStart)}–{D.fmtHM(newEnd)}</b>
+        <b>{fmtDur(actualMin)}</b>
+        {actualMin !== plannedMin && <span className={actualMin > plannedMin ? 'plus' : 'minus'}>({actualMin > plannedMin ? '+' : '−'}{fmtDur(actualMin - plannedMin)})</span>}
+      </div>
+      {(eSel || lSel) && (
+        <div className="hrs-info">
+          {eSel && <div>{nm(eSel.id)} יסיים/תסיים את {eSel.sname} ב-{D.fmtHM(newStart)} במקום {D.fmtHM(eSel.t.end)}</div>}
+          {lSel && <div>{nm(lSel.id)} יתחיל/תתחיל את {lSel.sname} ב-{D.fmtHM(newEnd)} במקום {D.fmtHM(lSel.t.start)}</div>}
+        </div>
+      )}
+    </div>
+  );
+  const foot = (
+    <div className="hrs-foot">
+      <button className="btn" onClick={reset}>איפוס לשעות המשמרת</button>
+      <span style={{ flex: 1 }} />
+      <button className="btn" onClick={onClose}>ביטול</button>
+      <button className="btn btn-primary" onClick={save}>שמירה</button>
+    </div>
+  );
+  const title = `שעות בפועל · ${emp?.name || ''}`;
+  const sub = `${shift.name} · יום ${D.dayLabel(dStr)} ${D.shortDate(dStr)}`;
+  if (asSheet) return <MobSheet tall title={title} sub={sub} onClose={onClose}>{body}{foot}</MobSheet>;
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" style={{ maxWidth: 520, width: '94vw' }} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <div><h2 className="modal-title">{title}</h2><div style={{ fontSize: 12.5, color: 'var(--ink-3)', marginTop: 2 }}>{sub}</div></div>
+          <button className="icon-btn" onClick={onClose} aria-label="סגירה">×</button>
+        </div>
+        <div className="modal-body">{body}</div>
+        <div className="modal-foot" style={{ display: 'block' }}>{foot}</div>
       </div>
     </div>
   );
@@ -6993,15 +7210,19 @@ function MobSchedule({ m, openMenu }) {
                   const e = m.employees.find((x) => x.id === id);
                   const av = AD.availabilityOn(id, day, s.id);
                   const issues = m.conflicts[`${day}|${s.id}|${id}`] || [];
+                  const own = AD.hasPersonTimes(s, id) ? AD.personTimes(day, s, id) : null;
+                  const note = hoursNoteOf(s, id);
                   return (
                     <div key={id} className={'mob-chip' + (issues.length ? ' conflict' : '')}>
                       <window.Avatar emp={e} size={30} />
                       <span className="nm">
                         <b>{e?.name || '(עובד ללא שם)'}</b>
+                        {own && <small className="hrs-mob"><span dir="ltr">{AD.fmtHM(own.start)}–{AD.fmtHM(own.end)}</span>{note ? ' · ' + note : ''}</small>}
                         {issues.length > 0 && <small className="warn">⚠ {issues.join(' · ')}</small>}
                       </span>
                       {av && <span className={'mob-av ' + MOB_AV[av].cls}>{MOB_AV[av].label}</span>}
                       {m.editable && <>
+                        <button className="mob-ic" onClick={() => m.openHours(day, s.id, id)} aria-label={'שעות בפועל של ' + (e?.name || '')}>⏱</button>
                         <button className="mob-ic" onClick={() => setPicker({ day, shift: s, replaceId: id })} aria-label={'החלפת ' + (e?.name || '')}>⇄</button>
                         <button className="mob-ic danger" onClick={() => { m.remove(day, s.id, id); m.toast(`${e?.name || ''} הוסר/ה מ${s.name}`); }} aria-label={'הסרת ' + (e?.name || '')}>×</button>
                       </>}
@@ -7195,7 +7416,8 @@ function App({ auth }) {
   const [drafts, setDrafts] = React.useState(saved?.drafts || []);
   const [activeDraftId, setActiveDraftId] = React.useState(saved?.activeDraftId || null);
   const [shiftSettings, setShiftSettings] = React.useState(() => mergeSettings(saved?.shiftSettings));
-  const [editTimes, setEditTimes] = React.useState(null);  // { dStr, shiftId, empId } — דיאלוג שעות משמרת
+  const [editTimes, setEditTimes] = React.useState(null);
+  const [hoursFor, setHoursFor] = React.useState(null);   // { dStr, shiftId, empId } — שעות בפועל של מלווה (ActualHoursDialog)  // { dStr, shiftId, empId } — דיאלוג שעות משמרת
   const [generatingId, setGeneratingId] = React.useState(null);
   const aiOn = auth?.role === 'manager';
   React.useEffect(() => { try { localStorage.removeItem('anthropic-api-key'); } catch (e) {} }, []);
@@ -8620,12 +8842,17 @@ ${JSON.stringify(emptySlots, null, 2)}
     onDragChipStart: setDraggingEmp, onDragEnd: () => setDraggingEmp(null),
     onReorderShift: reorderDayShift,
     onEditTimes: (dStr, shiftId, empId) => setEditTimes({ dStr, shiftId, empId }),
+    onEditHours: (dStr, shiftId, empId) => setHoursFor({ dStr, shiftId, empId }),
   };
 
   const st = STATUS_META[status];
 
   // חלונות משותפים לתצוגת המחשב ולתצוגת המובייל (יצירת טיוטה, אישורים, סיכומים, הודעות)
   const sharedOverlays = (<>
+      {hoursFor && (
+        <ActualHoursDialog key={hoursFor.dStr + hoursFor.shiftId + hoursFor.empId} ctx={hoursFor} settings={shiftSettings}
+          schedule={currentDraft?.schedule || {}} onUpdate={updateOverride} onClose={() => setHoursFor(null)} asSheet={mview.isMobile} />
+      )}
       <GenerateDraftModal open={modalOpen} onClose={() => setModalOpen(false)}
         onGenerate={(opts) => { (modalMode === 'edit' ? editDraftRange : createDraft)(opts); setModalOpen(false); }}
         mode={modalMode}
@@ -8694,6 +8921,7 @@ ${JSON.stringify(emptySlots, null, 2)}
       assign, remove, replaceChip, runAlgo, runShabbatOnly, exportPdfTemplate,
       requestPublish, requestUnpublish, requestNewDraft,
       toast: setToast, setView: mview.setView, narrow: mview.narrow,
+      openHours: (dStr, shiftId, empId) => setHoursFor({ dStr, shiftId, empId }),
       saveEmployee: (rec, prefsPatch) => {
         setEmployees(prev => prev.find(e => e.id === rec.id) ? prev.map(e => e.id === rec.id ? rec : e) : [...prev, rec]);
         if (prefsPatch) savePref(rec.id, prefsPatch);

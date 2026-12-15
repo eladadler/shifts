@@ -291,12 +291,9 @@ const personTimes = (s, shift, empId) => {
   const p = shift?._per?.[empId];
   if (!p || (!p.start && !p.end)) return block;
   const start = p.start ? nearestClock(block.start, p.start) : block.start;
-  let end = block.end;
-  if (p.end) {
-    const sd = dateStr(start);
-    end = atTime(sd, p.end);
-    if (end <= start) end = atTime(addDays(sd, 1), p.end);
-  }
+  // סיום אישי = המופע הקרוב ביותר לסיום המשמרת (גם במשמרת רב-יומית) — זהה למשבץ
+  let end = p.end ? nearestClock(block.end, p.end) : block.end;
+  if (end <= start && p.end) { const sd = dateStr(start); end = atTime(sd, p.end); if (end <= start) end = atTime(addDays(sd, 1), p.end); }
   if (end <= start) end = new Date(start.getTime() + 36e5);
   return { start, end };
 };

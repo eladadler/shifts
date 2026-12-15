@@ -27,6 +27,8 @@
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes popIn { from { transform: translateY(6px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes navPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, .55); } 50% { box-shadow: 0 0 0 7px rgba(217, 119, 6, 0); } }
+  @keyframes bugWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
 </style>
 <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
@@ -659,14 +661,45 @@ function AdminPart({ id, label, ui, when = true, children }) {
   );
 }
 
+// מעבר בין חודשים, כמו בכל לוח שנה עברי: ימין = החודש הקודם, שמאל = החודש הבא.
+// (עד 15.12.2026 זה היה הפוך — מי שנכנס לראשונה אחרי התיקון מקבל הודעה חד-פעמית, MONTH_FLIP_KEY)
+const MONTH_FLIP_KEY = 'mishmarot-monthnav-flip-seen';
 function MonthSwitcher({ label, onPrev, onNext, canPrev, canNext }) {
+  const [showFlip, setShowFlip] = React.useState(() => {
+    if (EMBED) return false; // המשבץ שצופה באפליקציה מבפנים — לא צריך את ההסבר
+    try { return !localStorage.getItem(MONTH_FLIP_KEY); } catch (_) { return false; }
+  });
+  const dismiss = () => { try { localStorage.setItem(MONTH_FLIP_KEY, '1'); } catch (_) {} setShowFlip(false); };
+  const btn = (enabled, pulse) => ({ width: 34, height: 34, borderRadius: 9, background: '#FFFFFF', border: pulse ? '1.5px solid #D97706' : '1px solid #E2DFD9',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, color: INK, cursor: enabled ? 'pointer' : 'default', opacity: enabled ? 1 : 0.3,
+    animation: pulse ? 'navPulse 1.4s ease-in-out infinite' : 'none' });
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#F1EFEB', borderRadius: 12, padding: 6 }}>
-      <div onClick={canNext ? onNext : undefined} style={{ width: 34, height: 34, borderRadius: 9, background: '#FFFFFF', border: '1px solid #E2DFD9',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, color: INK, cursor: canNext ? 'pointer' : 'default', opacity: canNext ? 1 : 0.3 }}>‹</div>
-      <div style={{ fontSize: 16, fontWeight: 900 }}>{label}</div>
-      <div onClick={canPrev ? onPrev : undefined} style={{ width: 34, height: 34, borderRadius: 9, background: '#FFFFFF', border: '1px solid #E2DFD9',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, color: INK, cursor: canPrev ? 'pointer' : 'default', opacity: canPrev ? 1 : 0.3 }}>›</div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#F1EFEB', borderRadius: 12, padding: 6 }}>
+        <div onClick={canPrev ? onPrev : undefined} style={btn(canPrev)} aria-label="החודש הקודם" role="button">‹</div>
+        <div style={{ fontSize: 16, fontWeight: 900 }}>{label}</div>
+        <div onClick={canNext ? () => { onNext(); } : undefined} style={btn(canNext, showFlip)} aria-label="החודש הבא" role="button">›</div>
+      </div>
+      {showFlip && (
+        <div style={{ position: 'relative', background: '#FFF7E6', border: '1.5px solid #F5C26B', borderRadius: 14, padding: '12px 14px', animation: 'popIn 0.3s ease',
+          boxShadow: '0 6px 18px rgba(217, 119, 6, .15)' }}>
+          {/* חץ קטן שמצביע על הכפתור השמאלי (החודש הבא) */}
+          <div style={{ position: 'absolute', top: -8, left: 18, width: 14, height: 14, background: '#FFF7E6', borderTop: '1.5px solid #F5C26B', borderLeft: '1.5px solid #F5C26B', transform: 'rotate(45deg)' }} />
+          <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+            <span style={{ fontSize: 26, lineHeight: 1, display: 'inline-block', animation: 'bugWiggle 0.6s ease-in-out 3' }} aria-hidden="true">🐛</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 14.5, fontWeight: 900, color: '#92400E' }}>זה לא פיצ׳ר, זה באג! (כבר לא)</div>
+              <div style={{ fontSize: 13, lineHeight: 1.55, color: '#3B2F1E', marginTop: 3 }}>
+                החיצים של החודשים עבדו הפוך מכל לוח שנה עברי שאי פעם פגשתם. מישהו כאן כנראה גדל על יומן באנגלית 🙈
+                <br />מעכשיו: <b>שמאלה ← החודש הבא</b>, <b>ימינה → החודש הקודם</b>. כמו שצריך.
+              </div>
+              <div onClick={dismiss} role="button" style={{ display: 'inline-block', marginTop: 9, padding: '6px 14px', borderRadius: 999, background: '#D97706', color: '#FFFFFF', fontSize: 13, fontWeight: 800, cursor: 'pointer' }}>
+                הבנתי, יאללה 👍
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1377,7 +1377,7 @@ function App() {
         serverReqs={serverReqs} setServerReqs={setServerReqs} localReqs={localReqs} setLocalReqs={setLocalReqs} showToast={showToast}
         recurring={recurring} criteria={criteria} mgrEmps={mgrEmps} myPrefs={myPrefs} goRecurring={() => setRecurringOpen(true)} ui={reqUi} />}
       {tab === 'swaps' && <SwapsTab me={me} empNames={empNames} published={published} swaps={swaps} onRefresh={refreshSwaps} showToast={showToast} swapSettings={swapSettings} />}
-      {tab === 'settings' && <SettingsTab me={me} email={emailForOps} onLogout={IMPERSONATE_ID ? () => window.close() : logout} myPrefs={myPrefs} onSavePref={saveMyPref} />}
+      {tab === 'settings' && <SettingsTab me={me} email={emailForOps} onLogout={IMPERSONATE_ID ? () => window.close() : logout} myPrefs={myPrefs} onSavePref={saveMyPref} published={published} TM={TM} />}
     </Shell>
     )}
   </>);
@@ -1472,7 +1472,241 @@ function PrefRow({ label, sub, value, onChange, disabled }) {
   );
 }
 
-function SettingsTab({ me, email, onLogout, myPrefs, onSavePref }) {
+// ===== דיווח נוכחות חודשי (מסך "הגדרות") =====
+// המשמרות שהעובד עבד בחודש (מהסידורים שפורסמו, עם השעות בפועל — personTimes, כולל הקדמה/הארכה
+// שהמשבץ תיעד), ועוד ישיבות הצוות של ימי ראשון (ברירת מחדל 09:00–13:00), לפי תשובה לשאלה כללית.
+// נשמר בטבלה attendance_reports (emp_id+month): meetings_answer, meetings { 'YYYY-MM-DD': { start, end } },
+// submitted_at. בלי הטבלה (לא הורצה ההגדרה) — נשמר רק במכשיר.
+const MEETING_DEFAULT = { start: '09:00', end: '13:00' };
+const MEETING_ANSWERS = [
+  ['all_full', 'כן, הייתי בכל ישיבות הצוות, במלואן'],
+  ['all_partial', 'כן, הייתי בכל ישיבות הצוות, אבל לא במלואן'],
+  ['some', 'הייתי בחלק מישיבות הצוות'],
+  ['none', 'לא הייתי בישיבות הצוות בכלל'],
+];
+const minsBetween = (a, b) => { const [h1, m1] = a.split(':').map(Number); const [h2, m2] = b.split(':').map(Number); let d = (h2 * 60 + m2) - (h1 * 60 + m1); if (d < 0) d += 1440; return d; };
+const fmtMins = (mins) => { const h = Math.floor(mins / 60), m = Math.round(mins % 60); return m ? `${h}:${pad(m)}` : `${h}`; };
+
+function workedShiftsOf(published, ym, myId) {
+  const seen = new Map();
+  Object.keys(published || {}).forEach((rowYm) => {
+    const row = published[rowYm];
+    if (!row || row.shift_settings?._status === 'open') return; // פתוח לבקשות — עוד לא סידור
+    const settings = row.shift_settings || null;
+    Object.keys(row.schedule || {}).forEach((ds) => {
+      if (!ds.startsWith(ym)) return;
+      Object.keys(row.schedule[ds] || {}).forEach((sid) => {
+        if (!(row.schedule[ds][sid] || []).includes(myId)) return;
+        const key = ds + '|' + sid;
+        if (seen.has(key) && rowYm !== ym) return; // אותו תאריך בשני סידורים — של החודש עצמו גובר
+        const def = shiftDefOf(ds, sid, settings);
+        if (!def) return;
+        const t = personTimes(ds, def, myId);
+        const block = shiftTimesOf(ds, def);
+        const p = def._per?.[myId] || {};
+        seen.set(key, { ds, sid, name: def.name || sid, start: t.start, end: t.end, mins: Math.round((t.end - t.start) / 6e4),
+          changed: t.start.getTime() !== block.start.getTime() || t.end.getTime() !== block.end.getTime(),
+          planned: `${fmtHM(block.start)}–${fmtHM(block.end)}`, early: !!p.earlyFor, late: !!p.lateFor });
+      });
+    });
+  });
+  return [...seen.values()].sort((a, b) => a.start - b.start);
+}
+
+function AttendanceCard({ me, published, TM }) {
+  const [ym, setYm] = React.useState(() => (new Date().getDate() <= 7 ? addMonths(TM, -1) : TM));
+  const [rep, setRep] = React.useState(null);        // { meetings_answer, meetings, submitted_at, updated_at }
+  const [dbOk, setDbOk] = React.useState(true);
+  const [saving, setSaving] = React.useState(false);
+  const [msg, setMsg] = React.useState(null);
+  const LS = (m) => `mishmarot-attendance:${me.id}:${m}`;
+  const shifts = React.useMemo(() => workedShiftsOf(published, ym, me.id), [published, ym, me.id]);
+  const sundays = React.useMemo(() => {
+    const out = []; const n = daysInMonth(ym);
+    for (let d = 1; d <= n; d++) { const ds = `${ym}-${pad(d)}`; if (weekdayOf(ds) === 0) out.push(ds); }
+    return out;
+  }, [ym]);
+
+  React.useEffect(() => {
+    let alive = true; setRep(null); setMsg(null);
+    const local = (() => { try { return JSON.parse(localStorage.getItem(LS(ym))); } catch (_) { return null; } })();
+    sb.from('attendance_reports').select('*').eq('emp_id', me.id).eq('month', ym).maybeSingle()
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error) { setDbOk(false); setRep(local || {}); return; }
+        setDbOk(true); setRep(data || local || {});
+      })
+      .catch(() => { if (alive) { setDbOk(false); setRep(local || {}); } });
+    return () => { alive = false; };
+  }, [ym, me.id]);
+
+  const answer = rep?.meetings_answer || '';
+  const meetings = rep?.meetings || {};
+  // תשובה כללית → פירוט ברירת מחדל: "בכל הישיבות" מסמן את כל ימי ראשון; "חלק"/"לא" מתחילים ריקים
+  const pickAnswer = (a) => {
+    let next = {};
+    if (a === 'all_full') sundays.forEach((d) => { next[d] = { ...MEETING_DEFAULT }; });
+    else if (a === 'all_partial') sundays.forEach((d) => { next[d] = { ...(meetings[d] || MEETING_DEFAULT) }; });
+    else if (a === 'some') next = Object.fromEntries(Object.entries(meetings).filter(([d]) => sundays.includes(d)));
+    setRep((r) => ({ ...(r || {}), meetings_answer: a, meetings: next }));
+  };
+  const setMeeting = (d, patch) => setRep((r) => {
+    const m = { ...((r || {}).meetings || {}) };
+    if (patch === null) delete m[d]; else m[d] = { ...(m[d] || MEETING_DEFAULT), ...patch };
+    return { ...(r || {}), meetings: m };
+  });
+
+  const shiftMins = shifts.reduce((s, x) => s + x.mins, 0);
+  // ישיבה שחופפת למשמרת באותו יום — השעות החופפות כבר נספרו במשמרת, ולא נספרות פעמיים
+  const overlapOf = (d, m) => {
+    const st = new Date(`${d}T${m.start}:00`); let en = new Date(`${d}T${m.end}:00`);
+    if (en <= st) en = new Date(en.getTime() + 864e5);
+    return Math.round(shifts.reduce((acc, x) => acc + Math.max(0, Math.min(en, x.end) - Math.max(st, x.start)), 0) / 6e4);
+  };
+  const meetingList = sundays.filter((d) => meetings[d]).map((d) => {
+    const full = minsBetween(meetings[d].start, meetings[d].end), overlap = Math.min(full, overlapOf(d, meetings[d]));
+    return { d, ...meetings[d], full, overlap, mins: full - overlap };
+  });
+  const overlaps = meetingList.filter((x) => x.overlap > 0);
+  const meetingMins = meetingList.reduce((s, x) => s + x.mins, 0);
+  const today = todayStr();
+  const dayName = (ds) => HEB_DAYS[weekdayOf(ds)];
+  const dShort = (ds) => `${Number(ds.slice(8))}/${Number(ds.slice(5, 7))}`;
+
+  const save = async (submit) => {
+    setSaving(true); setMsg(null);
+    const row = { emp_id: me.id, month: ym, meetings_answer: answer || null, meetings, updated_at: new Date().toISOString(),
+      submitted_at: submit ? new Date().toISOString() : (rep?.submitted_at || null) };
+    try { localStorage.setItem(LS(ym), JSON.stringify(row)); } catch (_) {}
+    let ok = false;
+    if (dbOk) {
+      const { error } = await sb.from('attendance_reports').upsert(row);
+      ok = !error;
+      if (error) setDbOk(false);
+    }
+    setRep(row); setSaving(false);
+    setMsg(ok ? (submit ? '✓ הדיווח נשלח למשבץ' : '✓ נשמר') : 'נשמר במכשיר בלבד — המשבץ עוד לא הפעיל את שמירת הדיווחים');
+  };
+
+  const reportText = () => {
+    const lines = [`דיווח נוכחות — ${me.name} — ${monthLabel(ym)}`, '', 'משמרות:'];
+    shifts.forEach((x) => lines.push(`• ${dayName(x.ds)} ${dShort(x.ds)} — ${x.name} ${fmtHM(x.start)}–${fmtHM(x.end)} (${fmtMins(x.mins)} ש׳)`));
+    if (!shifts.length) lines.push('• אין משמרות');
+    lines.push('', 'ישיבות צוות:');
+    meetingList.forEach((x) => lines.push(`• ${dayName(x.d)} ${dShort(x.d)} — ${x.start}–${x.end} (${fmtMins(x.mins)} ש׳${x.overlap ? ', בניכוי חפיפה עם משמרת' : ''})`));
+    if (!meetingList.length) lines.push(answer === 'none' ? '• לא השתתפתי' : '• אין');
+    lines.push('', `סה״כ: משמרות ${fmtMins(shiftMins)} ש׳ · ישיבות ${fmtMins(meetingMins)} ש׳ · ביחד ${fmtMins(shiftMins + meetingMins)} ש׳`);
+    return lines.join('\n');
+  };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(reportText()); setMsg('✓ הדיווח הועתק — אפשר להדביק בוואטסאפ או במייל'); }
+    catch (_) { setMsg('ההעתקה לא הצליחה במכשיר הזה'); }
+  };
+  const print = () => {
+    const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const row = (cells) => `<tr>${cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`;
+    const html = `<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><title>דיווח נוכחות ${esc(me.name)} ${esc(monthLabel(ym))}</title>
+<style>body{font-family:Arial,sans-serif;margin:28px;color:#1c1a17}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #ccc;padding:5px 8px;text-align:right}th{background:#f3f1ed}
+.tot{margin-top:18px;font-size:14px;font-weight:bold}.sub{color:#777;font-size:12px}</style></head><body>
+<h1>דיווח נוכחות — ${esc(me.name)}</h1><div class="sub">${esc(monthLabel(ym))}${rep?.submitted_at ? ' · נשלח ' + esc(new Date(rep.submitted_at).toLocaleDateString('he-IL')) : ''}</div>
+<h2>משמרות</h2><table><tr><th>תאריך</th><th>יום</th><th>משמרת</th><th>שעות</th><th>סה״כ</th></tr>
+${shifts.map((x) => row([dShort(x.ds), dayName(x.ds), x.name, `${fmtHM(x.start)}–${fmtHM(x.end)}${x.changed ? ' (מתוכנן ' + x.planned + ')' : ''}`, fmtMins(x.mins) + ' ש׳'])).join('') || row(['—', '', 'אין משמרות', '', ''])}</table>
+<h2>ישיבות צוות</h2><table><tr><th>תאריך</th><th>יום</th><th>שעות</th><th>סה״כ</th></tr>
+${meetingList.map((x) => row([dShort(x.d), dayName(x.d), `${x.start}–${x.end}`, fmtMins(x.mins) + ' ש׳' + (x.overlap ? ' (בניכוי חפיפה עם משמרת)' : '')])).join('') || row(['—', '', answer === 'none' ? 'לא השתתפתי' : 'אין', ''])}</table>
+<div class="tot">סה״כ: משמרות ${fmtMins(shiftMins)} ש׳ · ישיבות צוות ${fmtMins(meetingMins)} ש׳ · ביחד ${fmtMins(shiftMins + meetingMins)} ש׳</div>
+<script>setTimeout(function(){window.print()},300)<\/script></body></html>`;
+    const w = window.open('', '_blank');
+    if (!w) { setMsg('הדפדפן חסם את החלון — אפשר להשתמש ב"העתקה"'); return; }
+    w.document.write(html); w.document.close();
+  };
+
+  const card = { background: '#FFF', borderRadius: 14, border: '1.5px solid #E8E5E0', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 };
+  const timeIn = { border: '1.5px solid #E2DFD9', borderRadius: 8, padding: '4px 6px', fontFamily: 'inherit', fontSize: 13.5, background: '#FFF', color: INK, width: 108 };
+  const btn = (primary) => ({ padding: '9px 14px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, cursor: 'pointer', textAlign: 'center',
+    background: primary ? TEAL : '#F1EFEB', color: primary ? '#FFF' : INK, flex: primary ? 1 : 'none' });
+  const showDetail = answer === 'all_partial' || answer === 'some';
+
+  return (
+    <div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: '#8A867F', padding: '0 4px 8px', letterSpacing: '0.04em' }}>🧾 דיווח נוכחות</div>
+      <div style={card}>
+        <MonthSwitcher label={monthLabel(ym)} canPrev={ym > addMonths(TM, -6)} canNext={ym < TM}
+          onPrev={() => setYm(addMonths(ym, -1))} onNext={() => setYm(addMonths(ym, 1))} />
+
+        <div style={{ fontSize: 14, fontWeight: 800 }}>המשמרות שלי ({shifts.length})</div>
+        {shifts.length === 0 && <div style={{ fontSize: 13, color: '#8A867F' }}>אין משמרות בסידור שפורסם לחודש הזה.</div>}
+        {shifts.map((x) => (
+          <div key={x.ds + x.sid} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, opacity: x.ds > today ? 0.5 : 1 }}>
+            <span style={{ width: 52, color: '#8A867F', flexShrink: 0 }}>{'אבגדהוש'[weekdayOf(x.ds)]}׳ {dShort(x.ds)}</span>
+            <span style={{ fontWeight: 700, flex: 1, minWidth: 0 }}>{x.name}{x.ds > today ? ' · עתידית' : ''}</span>
+            <span style={{ direction: 'ltr', color: x.changed ? TEAL_DARK : INK, fontWeight: x.changed ? 800 : 500 }} title={x.changed ? 'מתוכנן ' + x.planned : undefined}>{fmtHM(x.start)}–{fmtHM(x.end)}</span>
+            <span style={{ width: 44, textAlign: 'left', color: '#6B6760' }}>{fmtMins(x.mins)} ש׳</span>
+          </div>
+        ))}
+
+        <div style={{ borderTop: '1px solid #EFEDE9', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ fontSize: 14, fontWeight: 800 }}>ישיבות צוות</div>
+          <div style={{ fontSize: 13, color: '#6B6760' }}>ימי ראשון, בדרך כלל 09:00–13:00. האם היית בישיבות הצוות של {monthLabel(ym)}?</div>
+          {rep === null ? <div style={{ fontSize: 13, color: '#8A867F' }}>טוען…</div> : MEETING_ANSWERS.map(([k, label], i) => (
+            <div key={k} onClick={() => pickAnswer(k)} role="radio" aria-checked={answer === k}
+              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 11, cursor: 'pointer', fontSize: 13.5, fontWeight: answer === k ? 800 : 500,
+                border: answer === k ? `1.5px solid ${TEAL}` : '1.5px solid #E8E5E0', background: answer === k ? TEAL_SOFT : '#FFF' }}>
+              <span style={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900,
+                background: answer === k ? TEAL : '#F1EFEB', color: answer === k ? '#FFF' : '#8A867F' }}>{'אבגד'[i]}</span>
+              {label}
+            </div>
+          ))}
+          {showDetail && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 2 }}>
+              <div style={{ fontSize: 12.5, color: '#6B6760' }}>{answer === 'some' ? 'סמנו באילו ישיבות הייתם, ותקנו את השעות לפי הצורך:' : 'תקנו את השעות שבהן הייתם בכל ישיבה:'}</div>
+              {sundays.map((d) => {
+                const m = meetings[d];
+                return (
+                  <div key={d} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, flexWrap: 'wrap' }}>
+                    {answer === 'some' && (
+                      <input type="checkbox" checked={!!m} onChange={(e) => setMeeting(d, e.target.checked ? {} : null)} style={{ width: 18, height: 18, accentColor: TEAL }} />
+                    )}
+                    <span style={{ width: 86, fontWeight: 700, whiteSpace: 'nowrap' }}>ראשון {dShort(d)}</span>
+                    {m ? (<>
+                      <input type="time" value={m.start} onChange={(e) => e.target.value && setMeeting(d, { start: e.target.value })} style={timeIn} />
+                      <span style={{ color: '#8A867F' }}>עד</span>
+                      <input type="time" value={m.end} onChange={(e) => e.target.value && setMeeting(d, { end: e.target.value })} style={timeIn} />
+                    </>) : <span style={{ color: '#A9A59E' }}>לא הייתי</span>}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div style={{ borderTop: '1px solid #EFEDE9', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13.5 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>משמרות</span><b>{fmtMins(shiftMins)} ש׳</b></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>ישיבות צוות ({meetingList.length})</span><b>{fmtMins(meetingMins)} ש׳</b></div>
+          {overlaps.length > 0 && (
+            <div style={{ fontSize: 12, color: '#B45309' }}>
+              ⚠ {overlaps.map((x) => `ישיבת ${dShort(x.d)}`).join(', ')} {overlaps.length > 1 ? 'חופפות' : 'חופפת'} למשמרת שלך — השעות החופפות נספרות פעם אחת (במשמרת).
+            </div>
+          )}
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15 }}><b>סה״כ</b><b>{fmtMins(shiftMins + meetingMins)} ש׳</b></div>
+        </div>
+
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div role="button" onClick={() => !saving && save(true)} style={{ ...btn(true), opacity: saving || !answer ? 0.55 : 1, pointerEvents: answer ? 'auto' : 'none' }}>
+            {saving ? 'שומר…' : rep?.submitted_at ? 'שליחה מחדש למשבץ' : 'שליחת הדיווח למשבץ'}
+          </div>
+          <div role="button" onClick={copy} style={btn(false)}>📋 העתקה</div>
+          <div role="button" onClick={print} style={btn(false)}>📄 PDF</div>
+        </div>
+        {!answer && rep !== null && <div style={{ fontSize: 12, color: '#8A867F' }}>כדי לשלוח, ענו קודם על שאלת ישיבות הצוות.</div>}
+        {rep?.submitted_at && <div style={{ fontSize: 12, color: TEAL_DARK }}>נשלח ב-{new Date(rep.submitted_at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}</div>}
+        {msg && <div style={{ fontSize: 12.5, fontWeight: 700, color: msg.startsWith('✓') ? TEAL_DARK : '#B45309' }}>{msg}</div>}
+      </div>
+    </div>
+  );
+}
+
+function SettingsTab({ me, email, onLogout, myPrefs, onSavePref, published, TM }) {
   const PREFS_KEY = 'mishmarot-notif-prefs';
   const [prefs, setPrefs] = React.useState(() => {
     try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || { alert24h: true, alertCustom: false, alertCustomHours: 2 }; }
@@ -1645,6 +1879,9 @@ function SettingsTab({ me, email, onLogout, myPrefs, onSavePref }) {
           </div>
         </div>
       </div>
+
+      {/* דיווח נוכחות חודשי — בראש מסך ההגדרות */}
+      <AttendanceCard me={me} published={published} TM={TM} />
 
       {/* Weekly shift preferences — feeds the manager app + the scheduling algorithm directly */}
       <div>

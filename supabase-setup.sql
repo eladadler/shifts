@@ -292,7 +292,7 @@ declare t text; p record;
 begin
   foreach t in array array['mishmarot_state','app_employees','employee_requests','published_schedules',
     'push_subscriptions','pending_notifications','pending_employees','ai_feedback','shift_swap_requests',
-    'employee_recurring_requests','employee_prefs','schedule_responses']
+    'employee_recurring_requests','employee_prefs','schedule_responses','attendance_reports']
   loop
     if to_regclass('public.' || t) is null then continue; end if;
     for p in select policyname from pg_policies where schemaname = 'public' and tablename = t loop
@@ -306,3 +306,23 @@ end $$;
 -- הרשמת עובד חדש (מייל+סיסמה) כותבת לכאן לפני שאימת את המייל, כלומר עוד בלי התחברות —
 -- כתיבה בלבד, בלי קריאה, כדי שזרים לא יראו את רשימת הנרשמים.
 create policy "signup insert" on public.pending_employees for insert to anon with check (true);
+
+-- 19. דיווח נוכחות חודשי של עובד (אפליקציית העובד → מסך "הגדרות" → 🧾 דיווח נוכחות).
+--     המשמרות עצמן לא נשמרות כאן — הן מחושבות מהסידור שפורסם (כולל שעות בפועל).
+--     כאן נשמרת רק התשובה על ישיבות הצוות של ימי ראשון ופירוט השעות, ומתי העובד שלח.
+--     meetings_answer: 'all_full' | 'all_partial' | 'some' | 'none'
+--     meetings: { 'YYYY-MM-DD': { "start": "09:00", "end": "13:00" } } — רק ישיבות שהעובד היה בהן
+create table if not exists attendance_reports (
+  emp_id          text not null,
+  month           text not null,               -- 'YYYY-MM'
+  meetings_answer text,
+  meetings        jsonb not null default '{}'::jsonb,
+  submitted_at    timestamptz,
+  updated_at      timestamptz not null default now(),
+  primary key (emp_id, month)
+);
+
+alter table attendance_reports enable row level security;
+drop policy if exists "logged in only" on attendance_reports;
+create policy "logged in only" on attendance_reports
+  for all to authenticated using (true) with check (true);

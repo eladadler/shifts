@@ -987,6 +987,43 @@
   .hrs-info { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; background: var(--surface-2); border-radius: 10px; padding: 8px 11px; }
   .hrs-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; }
   .hrs-mob { color: var(--accent) !important; font-weight: 700; }
+  /* --- דיווחי נוכחות (AttendanceScreen) --- */
+  .att-screen { flex: 1; min-height: 0; overflow: auto; padding: 18px 24px 60px; display: flex; flex-direction: column; gap: 12px; }
+  .att-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .att-month { font-size: 16px; font-weight: 800; min-width: 120px; text-align: center; }
+  .att-sum { font-size: 13px; color: var(--ink-2); }
+  .att-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .att-warn { font-size: 13px; background: var(--warn-bg); color: color-mix(in oklab, var(--warn) 70%, var(--ink)); border: 1px solid color-mix(in oklab, var(--warn) 40%, transparent); border-radius: 10px; padding: 8px 12px; line-height: 1.5; }
+  .att-table { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .att-row { width: 100%; display: grid; grid-template-columns: minmax(150px, 2fr) repeat(4, minmax(56px, 1fr)) minmax(64px, 1fr) minmax(110px, 1.3fr); align-items: center; gap: 8px;
+    padding: 9px 14px; border: none; border-bottom: 1px solid var(--line-soft); background: transparent; font: inherit; font-size: 13.5px; color: var(--ink); text-align: start; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .att-row:hover:not(.att-th):not(.att-foot) { background: color-mix(in oklab, var(--accent) 5%, transparent); }
+  .att-row.open { background: color-mix(in oklab, var(--accent) 9%, transparent); }
+  .att-row .nm { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .att-row .nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .att-row .tot { font-weight: 800; }
+  .att-th { font-size: 12px; font-weight: 800; color: var(--ink-3); background: var(--surface-2); cursor: default; }
+  .att-foot { font-weight: 800; background: var(--surface-2); cursor: default; }
+  .att-pill { font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .att-pill.ok { background: var(--ok); color: #fff; }
+  .att-pill.draft { background: var(--warn-bg); color: var(--warn); }
+  .att-pill.none { background: color-mix(in oklab, var(--ink-3) 12%, transparent); color: var(--ink-3); }
+  .att-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 12px 18px 16px; border-bottom: 1px solid var(--line); background: color-mix(in oklab, var(--accent) 4%, var(--surface)); }
+  .att-h { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+  .att-muted { font-size: 12.5px; color: var(--ink-3); }
+  .att-line { display: grid; grid-template-columns: 58px minmax(70px, 150px) 104px 56px; align-items: baseline; gap: 2px 10px; font-size: 13px; padding: 3px 0; }
+  .att-line .d { color: var(--ink-3); }
+  .att-line .n { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .att-line .t { direction: ltr; unicode-bidi: embed; text-align: end; }
+  .att-line .h { text-align: end; color: var(--ink-2); }
+  .att-line .note { grid-column: 2 / -1; font-size: 11.5px; color: var(--accent); }
+  .att-screen.compact .att-line { grid-template-columns: 50px minmax(0, 1fr) 92px 48px; gap: 2px 6px; }
+  .att-empty { padding: 18px; text-align: center; color: var(--ink-3); font-size: 13px; }
+  .att-screen.compact { padding: 10px 12px 24px; overflow: visible; flex: none; } /* במובייל — הגלילה של mob-main, לא גלילה פנימית */
+  .att-screen.compact .att-row { grid-template-columns: minmax(0, 2fr) 0.9fr 0.9fr 0.9fr 1.5fr; padding: 9px 10px; gap: 6px; font-size: 13px; }
+  .att-screen.compact .att-row > span:nth-child(2), .att-screen.compact .att-row > span:nth-child(4) { display: none; }
+  .att-screen.compact .att-detail { grid-template-columns: 1fr; }
+  .att-screen.compact .att-head .btn { font-size: 12px; padding: 5px 9px; }
   .rule-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); font-size: 12.5px; }
   .rule-row.iron { background: color-mix(in oklab, oklch(0.45 0.18 300) 9%, transparent); border-color: color-mix(in oklab, oklch(0.45 0.18 300) 35%, transparent); }
   .rule-row .act { margin-inline-start: auto; display: flex; gap: 2px; }
@@ -6009,6 +6046,9 @@ function HamburgerMenu({ screen, onNavigate, onMobileView }) {
           <button className={'ham-item' + (screen === 'shabbat' ? ' active' : '')} onClick={() => nav('shabbat')}>
             🕯️ שבתות
           </button>
+          <button className={'ham-item' + (screen === 'attendance' ? ' active' : '')} onClick={() => nav('attendance')}>
+            🧾 דיווחי נוכחות
+          </button>
           <div style={{height:1,background:'var(--line)',margin:'4px 6px'}} />
           <button className={'ham-item' + (screen === 'settings' ? ' active' : '')} onClick={() => nav('settings')}>
             ⚙ הגדרות
@@ -7014,6 +7054,191 @@ function DraftTab({ draft, isActive, onSelect, onRename, onDelete }) {
   );
 }
 
+// ===== דיווחי נוכחות (משבץ) =====
+// לכל מלווה בחודש: המשמרות שעבד לפי הסידורים הסופיים (השעות בפועל — personTimes, כולל הקדמה/הארכה
+// שתועדו ב-⏱), ועוד ישיבות הצוות שדיווח באפליקציה שלו (attendance_reports). ישיבה שחופפת למשמרת
+// נספרת רק מחוץ למשמרת — אותו חישוב כמו בדיווח של העובד (AttendanceCard).
+const ATT_ANSWERS = { all_full: 'בכל הישיבות, במלואן', all_partial: 'בכל הישיבות, לא במלואן', some: 'בחלק מהישיבות', none: 'לא היה בישיבות' };
+const attFmt = (mins) => { const h = Math.floor(mins / 60), m = Math.round(mins % 60); return m ? `${h}:${String(m).padStart(2, '0')}` : `${h}`; };
+
+function attendanceRows(employees, drafts, ss, ym, reports) {
+  const AD = window.ShiftData;
+  // כל תאריך בחודש — מהסידור הסופי שמכסה אותו (סידור של החודש עצמו גובר על סידור של חודש סמוך)
+  const finals = drafts.filter((d) => d.status === 'final').sort((a, b) => (a.month === ym ? 1 : 0) - (b.month === ym ? 1 : 0));
+  const slots = {}; // `${ds}|${sid}` -> ids
+  finals.forEach((d) => Object.entries(d.schedule || {}).forEach(([ds, day]) => {
+    if (!ds.startsWith(ym)) return;
+    Object.entries(day || {}).forEach(([sid, ids]) => { slots[ds + '|' + sid] = ids || []; });
+  }));
+  const byEmp = {};
+  Object.entries(slots).forEach(([key, ids]) => {
+    const [ds, sid] = key.split('|');
+    const def = AD.shiftDef(ds, sid, ss);
+    if (!def) return;
+    const block = AD.shiftTimes(ds, def);
+    ids.forEach((id) => {
+      const t = AD.personTimes(ds, def, id);
+      const p = def._per?.[id] || {};
+      (byEmp[id] = byEmp[id] || []).push({ ds, sid, name: def.name || sid, start: t.start, end: t.end, mins: Math.round((t.end - t.start) / 6e4),
+        planned: `${AD.fmtHM(block.start)}–${AD.fmtHM(block.end)}`,
+        changed: t.start.getTime() !== block.start.getTime() || t.end.getTime() !== block.end.getTime(),
+        note: hoursNoteOf(def, id) });
+    });
+  });
+  return [...employees].sort(window.byFirstName).map((emp) => {
+    const shifts = (byEmp[emp.id] || []).sort((a, b) => a.start - b.start);
+    const rep = reports?.[emp.id] || null;
+    const meetings = Object.entries(rep?.meetings || {}).filter(([d]) => d.startsWith(ym)).sort().map(([d, m]) => {
+      const st = new Date(`${d}T${m.start}:00`); let en = new Date(`${d}T${m.end}:00`);
+      if (en <= st) en = new Date(en.getTime() + 864e5);
+      const full = Math.round((en - st) / 6e4);
+      const overlap = Math.min(full, Math.round(shifts.reduce((acc, x) => acc + Math.max(0, Math.min(en, x.end) - Math.max(st, x.start)), 0) / 6e4));
+      return { d, start: m.start, end: m.end, full, overlap, mins: full - overlap };
+    });
+    const shiftMins = shifts.reduce((s, x) => s + x.mins, 0);
+    const meetMins = meetings.reduce((s, x) => s + x.mins, 0);
+    return { emp, shifts, meetings, rep, shiftMins, meetMins, total: shiftMins + meetMins };
+  });
+}
+
+function AttendanceScreen({ employees, drafts, shiftSettings, initialMonth, compact }) {
+  const AD = window.ShiftData;
+  const [ym, setYm] = React.useState(() => {
+    // עד ה-7 בחודש — החודש הקודם (תקופת הדיווח), אחר כך החודש הנוכחי
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth() - (now.getDate() <= 7 ? 1 : 0), 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
+  const shiftMonth = (dir) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + dir, 1); setYm(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); };
+  const [reports, setReports] = React.useState(null);  // { empId: row } | null = טוען
+  const [dbErr, setDbErr] = React.useState(null);
+  const [open, setOpen] = React.useState(null);
+  const [filter, setFilter] = React.useState('worked'); // worked | all | missing
+  const load = React.useCallback(async () => {
+    setReports(null); setDbErr(null);
+    try {
+      const { data, error } = await window.__db._client().from('attendance_reports').select('*').eq('month', ym);
+      if (error) throw error;
+      setReports(Object.fromEntries((data || []).map((r) => [r.emp_id, r])));
+    } catch (e) { setDbErr(e.message || String(e)); setReports({}); }
+  }, [ym]);
+  React.useEffect(() => { load(); }, [load]);
+
+  const hasFinal = drafts.some((d) => d.status === 'final' && Object.keys(d.schedule || {}).some((ds) => ds.startsWith(ym)));
+  const rows = React.useMemo(() => attendanceRows(employees, drafts, shiftSettings, ym, reports || {}), [employees, drafts, shiftSettings, ym, reports]);
+  const submitted = rows.filter((r) => r.rep?.submitted_at);
+  const shown = rows.filter((r) => filter === 'all' || (filter === 'missing' ? !r.rep?.submitted_at && r.shifts.length : (r.shifts.length || r.rep)));
+  const totals = shown.reduce((a, r) => ({ s: a.s + r.shiftMins, m: a.m + r.meetMins }), { s: 0, m: 0 });
+  const dS = (ds) => `${Number(ds.slice(8))}/${Number(ds.slice(5, 7))}`;
+  const dayL = (ds) => 'אבגדהוש'[AD.weekdayOf(ds)] + '׳';
+
+  const csv = (detailed) => {
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [];
+    if (!detailed) {
+      lines.push(['שם', 'משמרות', 'שעות משמרות', 'ישיבות צוות', 'שעות ישיבות', 'סה״כ שעות', 'ישיבות (תשובה)', 'דיווח נשלח'].map(q).join(','));
+      shown.forEach((r) => lines.push([r.emp.name, r.shifts.length, (r.shiftMins / 60).toFixed(2), r.meetings.length, (r.meetMins / 60).toFixed(2), (r.total / 60).toFixed(2),
+        ATT_ANSWERS[r.rep?.meetings_answer] || '', r.rep?.submitted_at ? new Date(r.rep.submitted_at).toLocaleDateString('he-IL') : 'לא נשלח'].map(q).join(',')));
+    } else {
+      lines.push(['שם', 'תאריך', 'יום', 'סוג', 'משמרת', 'התחלה', 'סיום', 'שעות', 'הערה'].map(q).join(','));
+      shown.forEach((r) => {
+        r.shifts.forEach((x) => lines.push([r.emp.name, x.ds, dayL(x.ds), 'משמרת', x.name, AD.fmtHM(x.start), AD.fmtHM(x.end), (x.mins / 60).toFixed(2), [x.changed ? 'מתוכנן ' + x.planned : '', x.note || ''].filter(Boolean).join(' · ')].map(q).join(',')));
+        r.meetings.forEach((x) => lines.push([r.emp.name, x.d, dayL(x.d), 'ישיבת צוות', '', x.start, x.end, (x.mins / 60).toFixed(2), x.overlap ? `בניכוי ${attFmt(x.overlap)} ש׳ חפיפה עם משמרת` : ''].map(q).join(',')));
+      });
+    }
+    const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `נוכחות-${ym}${detailed ? '-מפורט' : ''}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+
+  return (
+    <div className={'att-screen' + (compact ? ' compact' : '')}>
+      <div className="att-head">
+        {!compact && <h2 className="mgmt-title">🧾 דיווחי נוכחות</h2>}
+        <div className="month-nav">
+          <button className="month-nav-btn" onClick={() => shiftMonth(-1)} title="חודש קודם">‹</button>
+          <span className="att-month">{AD.monthLabel(ym)}</span>
+          <button className="month-nav-btn" onClick={() => shiftMonth(1)} title="חודש הבא">›</button>
+        </div>
+        <span className="att-sum"><b>{submitted.length}</b> שלחו דיווח · סה״כ <b>{attFmt(totals.s + totals.m)}</b> ש׳</span>
+        <span style={{ flex: 1 }} />
+        <button className="btn" onClick={load}>↻ רענון</button>
+        <button className="btn" onClick={() => csv(false)}>ייצוא סיכום</button>
+        <button className="btn" onClick={() => csv(true)}>ייצוא מפורט</button>
+      </div>
+      <div className="att-filters">
+        {[['worked', 'עבדו החודש'], ['missing', 'עבדו ולא שלחו דיווח'], ['all', 'כל העובדים']].map(([k, l]) => (
+          <button key={k} className={'ppl-filter' + (filter === k ? ' on' : '')} onClick={() => setFilter(k)}>{l}</button>
+        ))}
+      </div>
+      {dbErr && (
+        <div className="att-warn">
+          טבלת הדיווחים עוד לא קיימת במסד, אז ישיבות הצוות לא מוצגות — השעות כאן הן מהמשמרות בלבד.
+          הקמה חד-פעמית: Supabase → SQL Editor → סעיף 19 ב-<code>supabase-setup.sql</code>.
+        </div>
+      )}
+      {!hasFinal && <div className="att-warn">אין עדיין סידור סופי (שפורסם) שמכסה את {AD.monthLabel(ym)} — שעות המשמרות נספרות רק מסידורים שפורסמו.</div>}
+      <div className="att-table">
+        <div className="att-row att-th">
+          <span className="nm">מלווה</span><span>משמרות</span><span>ש׳ משמרות</span><span>ישיבות</span><span>ש׳ ישיבות</span><span className="tot">סה״כ ש׳</span><span className="st">דיווח</span>
+        </div>
+        {reports === null && <div className="att-empty">טוען…</div>}
+        {reports !== null && shown.length === 0 && <div className="att-empty">אין מלווים להצגה</div>}
+        {reports !== null && shown.map((r) => (
+          <React.Fragment key={r.emp.id}>
+            <button className={'att-row' + (open === r.emp.id ? ' open' : '')} onClick={() => setOpen(open === r.emp.id ? null : r.emp.id)}>
+              <span className="nm"><window.Avatar emp={r.emp} size={26} /><b>{r.emp.name}</b></span>
+              <span>{r.shifts.length}</span>
+              <span>{attFmt(r.shiftMins)}</span>
+              <span>{r.rep ? r.meetings.length : '—'}</span>
+              <span>{r.rep ? attFmt(r.meetMins) : '—'}</span>
+              <span className="tot">{attFmt(r.total)}</span>
+              <span className="st">
+                {r.rep?.submitted_at ? <span className="att-pill ok">✓ נשלח {new Date(r.rep.submitted_at).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}</span>
+                  : r.rep ? <span className="att-pill draft">טיוטה</span> : <span className="att-pill none">לא נשלח</span>}
+              </span>
+            </button>
+            {open === r.emp.id && (
+              <div className="att-detail">
+                <div className="att-col">
+                  <div className="att-h">משמרות ({r.shifts.length})</div>
+                  {r.shifts.length === 0 && <div className="att-muted">אין משמרות בסידור שפורסם</div>}
+                  {r.shifts.map((x) => (
+                    <div key={x.ds + x.sid} className="att-line">
+                      <span className="d">{dayL(x.ds)} {dS(x.ds)}</span><span className="n">{x.name}</span>
+                      <span className="t" title={x.changed ? 'מתוכנן ' + x.planned : undefined} style={x.changed ? { color: 'var(--accent)', fontWeight: 800 } : null}>{AD.fmtHM(x.start)}–{AD.fmtHM(x.end)}</span>
+                      <span className="h">{attFmt(x.mins)} ש׳</span>
+                      {x.note && <span className="note">{x.note}</span>}
+                    </div>
+                  ))}
+                </div>
+                <div className="att-col">
+                  <div className="att-h">ישיבות צוות{r.rep?.meetings_answer ? ` — ${ATT_ANSWERS[r.rep.meetings_answer]}` : ''}</div>
+                  {!r.rep && <div className="att-muted">העובד עוד לא מילא דיווח לחודש הזה</div>}
+                  {r.rep && r.meetings.length === 0 && <div className="att-muted">אין ישיבות</div>}
+                  {r.meetings.map((x) => (
+                    <div key={x.d} className="att-line">
+                      <span className="d">{dayL(x.d)} {dS(x.d)}</span><span className="n">ישיבת צוות</span>
+                      <span className="t">{x.start}–{x.end}</span><span className="h">{attFmt(x.mins)} ש׳</span>
+                      {x.overlap > 0 && <span className="note">בניכוי {attFmt(x.overlap)} ש׳ שחופפות למשמרת</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </React.Fragment>
+        ))}
+        {reports !== null && shown.length > 0 && (
+          <div className="att-row att-foot">
+            <span className="nm">סה״כ ({shown.length})</span><span /><span>{attFmt(totals.s)}</span><span /><span>{attFmt(totals.m)}</span><span className="tot">{attFmt(totals.s + totals.m)}</span><span className="st" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ===== גרסת מובייל למשבץ =====
 // נפתחת אוטומטית במסך צר (טלפון), או בבחירה (?view=mobile / ?view=desktop, או מהתפריט — נשמר בדפדפן).
 // אותו App, אותם נתונים ואותה שמירה — רק תצוגה אחרת: סידור לפי יום (עריכת משבצות, גם בטיוטה פתוחה
@@ -7360,11 +7585,11 @@ function MobileManager({ m }) {
           {m.syncStatus === 'error' && <span className="mob-sync err">⚠ שגיאת שמירה</span>}
           <button className="mob-menu-btn" onClick={() => setMenu(true)} aria-label="פעולות">⋯</button>
         </div>
-        <div className="mob-month">
+        {tab !== 'attendance' && <div className="mob-month">
           <button className="mob-nav" onClick={() => m.navigateMonth(-1)} aria-label="חודש קודם">‹</button>
           <h1>{AD.monthLabel(m.currentMonth)}</h1>
           <button className="mob-nav" onClick={() => m.navigateMonth(1)} aria-label="חודש הבא">›</button>
-        </div>
+        </div>}
         {tab === 'schedule' && d && (
           <div className="mob-drafts">
             {m.monthDrafts.map((x) => (
@@ -7380,11 +7605,13 @@ function MobileManager({ m }) {
         )}
       </header>
       <main className="mob-main">
-        {tab === 'schedule' ? <MobSchedule m={m} /> : <MobPeople m={m} />}
+        {tab === 'schedule' ? <MobSchedule m={m} /> : tab === 'people' ? <MobPeople m={m} />
+          : <AttendanceScreen compact employees={m.employees} drafts={m.drafts} shiftSettings={m.shiftSettings} initialMonth={m.currentMonth} />}
       </main>
       <nav className="mob-tabs">
         <button className={tab === 'schedule' ? 'on' : ''} onClick={() => setTab('schedule')}><span>📅</span>סידור</button>
         <button className={tab === 'people' ? 'on' : ''} onClick={() => setTab('people')}><span>👥</span>עובדים</button>
+        <button className={tab === 'attendance' ? 'on' : ''} onClick={() => setTab('attendance')}><span>🧾</span>נוכחות</button>
       </nav>
       {menu && (
         <MobSheet title="פעולות" sub={d ? `על ${d.name} · ${AD.monthLabel(m.currentMonth)}` : AD.monthLabel(m.currentMonth)} onClose={() => setMenu(false)}>
@@ -8915,7 +9142,7 @@ ${JSON.stringify(emptySlots, null, 2)}
       window.__db.saveEmployeePref?.(empId, patch);
     };
     const m = {
-      employees, prefs, requests, requestCriteria, adminKey, syncStatus, pendingEmps,
+      employees, prefs, requests, requestCriteria, adminKey, syncStatus, pendingEmps, drafts,
       currentMonth, navigateMonth, monthDrafts, currentDraft, activeDraftId, selectDraft, status, editable, isGenerating,
       shiftSettings, datesForDraft, conflicts, openSlotCount, ghostCount, cleanGhosts, knownIn,
       assign, remove, replaceChip, runAlgo, runShabbatOnly, exportPdfTemplate,
@@ -9097,6 +9324,7 @@ ${JSON.stringify(emptySlots, null, 2)}
             setPrefs(p => ({ ...p, [empId]: { ...(p[empId] || {}), ...patch, updated_at: new Date().toISOString() } }));
             window.__db.saveEmployeePref?.(empId, patch);
           }} />}
+        {screen === 'attendance' && <AttendanceScreen employees={employees} drafts={drafts} shiftSettings={shiftSettings} initialMonth={currentMonth} />}
         {screen === 'shabbat'   && <ShabbatScreen employees={employees} prefs={prefs} drafts={drafts} initialMonth={currentMonth}
           requireSubmission={ruleToggles.requireSubmission !== false}
           isSubmitted={(empId, month) => { const r = (requests[empId] || {})[month]; return (!!r && !r.isDraft) || allRecurring.some(x => x.emp_id === empId && x.active); }}

@@ -1458,8 +1458,8 @@ function PrefRow({ label, sub, value, onChange, disabled }) {
   return (
     <div style={{ padding: '13px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, opacity: disabled ? 0.45 : 1 }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13.5, fontWeight: 600 }}>{label}</div>
-        {sub && <div style={{ fontSize: 11.5, color: '#8A867F', marginTop: 2 }}>{sub}</div>}
+        <div style={{ fontSize: 15, fontWeight: 600 }}>{label}</div>
+        {sub && <div style={{ fontSize: 12.5, color: '#8A867F', marginTop: 2 }}>{sub}</div>}
       </div>
       <label style={{ position: 'relative', display: 'inline-block', width: 44, height: 26, flexShrink: 0 }}>
         <input type="checkbox" checked={!!value} onChange={e => !disabled && onChange(e.target.checked)}
@@ -1513,7 +1513,7 @@ function workedShiftsOf(published, ym, myId) {
   return [...seen.values()].sort((a, b) => a.start - b.start);
 }
 
-function AttendanceCard({ me, published, TM }) {
+function AttendanceCard({ me, published, TM, bare }) {
   const [ym, setYm] = React.useState(() => (new Date().getDate() <= 7 ? addMonths(TM, -1) : TM));
   const [rep, setRep] = React.useState(null);        // { meetings_answer, meetings, submitted_at, updated_at }
   const [dbOk, setDbOk] = React.useState(true);
@@ -1621,49 +1621,50 @@ ${meetingList.map((x) => row([dShort(x.d), dayName(x.d), `${x.start}–${x.end}`
     w.document.write(html); w.document.close();
   };
 
-  const card = { background: '#FFF', borderRadius: 14, border: '1.5px solid #E8E5E0', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 };
-  const timeIn = { border: '1.5px solid #E2DFD9', borderRadius: 8, padding: '4px 6px', fontFamily: 'inherit', fontSize: 13.5, background: '#FFF', color: INK, width: 108 };
-  const btn = (primary) => ({ padding: '9px 14px', borderRadius: 10, fontSize: 13.5, fontWeight: 800, cursor: 'pointer', textAlign: 'center',
+  const card = bare ? { padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }
+    : { background: '#FFF', borderRadius: 14, border: '1.5px solid #E8E5E0', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 };
+  const timeIn = { border: '1.5px solid #E2DFD9', borderRadius: 8, padding: '4px 6px', fontFamily: 'inherit', fontSize: 15, background: '#FFF', color: INK, width: 118 };
+  const btn = (primary) => ({ padding: '9px 14px', borderRadius: 10, fontSize: 15, fontWeight: 800, cursor: 'pointer', textAlign: 'center',
     background: primary ? TEAL : '#F1EFEB', color: primary ? '#FFF' : INK, flex: primary ? 1 : 'none' });
   const showDetail = answer === 'all_partial' || answer === 'some';
 
   return (
     <div>
-      <div style={{ fontSize: 12, fontWeight: 700, color: '#8A867F', padding: '0 4px 8px', letterSpacing: '0.04em' }}>🧾 דיווח נוכחות</div>
+      {!bare && <div style={{ fontSize: 13, fontWeight: 700, color: '#8A867F', padding: '0 4px 8px', letterSpacing: '0.04em' }}>🧾 דיווח נוכחות</div>}
       <div style={card}>
         <MonthSwitcher label={monthLabel(ym)} canPrev={ym > addMonths(TM, -6)} canNext={ym < TM}
           onPrev={() => setYm(addMonths(ym, -1))} onNext={() => setYm(addMonths(ym, 1))} />
 
-        <div style={{ fontSize: 14, fontWeight: 800 }}>המשמרות שלי ({shifts.length})</div>
-        {shifts.length === 0 && <div style={{ fontSize: 13, color: '#8A867F' }}>אין משמרות בסידור שפורסם לחודש הזה.</div>}
+        <div style={{ fontSize: 15, fontWeight: 800 }}>המשמרות שלי ({shifts.length})</div>
+        {shifts.length === 0 && <div style={{ fontSize: 14, color: '#8A867F' }}>אין משמרות בסידור שפורסם לחודש הזה.</div>}
         {shifts.map((x) => (
-          <div key={x.ds + x.sid} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, opacity: x.ds > today ? 0.5 : 1 }}>
-            <span style={{ width: 52, color: '#8A867F', flexShrink: 0 }}>{'אבגדהוש'[weekdayOf(x.ds)]}׳ {dShort(x.ds)}</span>
+          <div key={x.ds + x.sid} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15, opacity: x.ds > today ? 0.5 : 1 }}>
+            <span style={{ width: 66, color: '#8A867F', flexShrink: 0, whiteSpace: 'nowrap' }}>{'אבגדהוש'[weekdayOf(x.ds)]}׳ {dShort(x.ds)}</span>
             <span style={{ fontWeight: 700, flex: 1, minWidth: 0 }}>{x.name}{x.ds > today ? ' · עתידית' : ''}</span>
             <span style={{ direction: 'ltr', color: x.changed ? TEAL_DARK : INK, fontWeight: x.changed ? 800 : 500 }} title={x.changed ? 'מתוכנן ' + x.planned : undefined}>{fmtHM(x.start)}–{fmtHM(x.end)}</span>
-            <span style={{ width: 44, textAlign: 'left', color: '#6B6760' }}>{fmtMins(x.mins)} ש׳</span>
+            <span style={{ width: 54, textAlign: 'left', color: '#6B6760', whiteSpace: 'nowrap' }}>{fmtMins(x.mins)} ש׳</span>
           </div>
         ))}
 
         <div style={{ borderTop: '1px solid #EFEDE9', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ fontSize: 14, fontWeight: 800 }}>ישיבות צוות</div>
-          <div style={{ fontSize: 13, color: '#6B6760' }}>ימי ראשון, בדרך כלל 09:00–13:00. האם היית בישיבות הצוות של {monthLabel(ym)}?</div>
-          {rep === null ? <div style={{ fontSize: 13, color: '#8A867F' }}>טוען…</div> : MEETING_ANSWERS.map(([k, label], i) => (
+          <div style={{ fontSize: 15, fontWeight: 800 }}>ישיבות צוות</div>
+          <div style={{ fontSize: 14, color: '#6B6760' }}>ימי ראשון, בדרך כלל 09:00–13:00. האם היית בישיבות הצוות של {monthLabel(ym)}?</div>
+          {rep === null ? <div style={{ fontSize: 14, color: '#8A867F' }}>טוען…</div> : MEETING_ANSWERS.map(([k, label], i) => (
             <div key={k} onClick={() => pickAnswer(k)} role="radio" aria-checked={answer === k}
-              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 11, cursor: 'pointer', fontSize: 13.5, fontWeight: answer === k ? 800 : 500,
+              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 11, cursor: 'pointer', fontSize: 15, fontWeight: answer === k ? 800 : 500,
                 border: answer === k ? `1.5px solid ${TEAL}` : '1.5px solid #E8E5E0', background: answer === k ? TEAL_SOFT : '#FFF' }}>
-              <span style={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900,
+              <span style={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 900,
                 background: answer === k ? TEAL : '#F1EFEB', color: answer === k ? '#FFF' : '#8A867F' }}>{'אבגד'[i]}</span>
               {label}
             </div>
           ))}
           {showDetail && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 2 }}>
-              <div style={{ fontSize: 12.5, color: '#6B6760' }}>{answer === 'some' ? 'סמנו באילו ישיבות הייתם, ותקנו את השעות לפי הצורך:' : 'תקנו את השעות שבהן הייתם בכל ישיבה:'}</div>
+              <div style={{ fontSize: 13.5, color: '#6B6760' }}>{answer === 'some' ? 'סמנו באילו ישיבות הייתם, ותקנו את השעות לפי הצורך:' : 'תקנו את השעות שבהן הייתם בכל ישיבה:'}</div>
               {sundays.map((d) => {
                 const m = meetings[d];
                 return (
-                  <div key={d} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, flexWrap: 'wrap' }}>
+                  <div key={d} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, flexWrap: 'wrap' }}>
                     {answer === 'some' && (
                       <input type="checkbox" checked={!!m} onChange={(e) => setMeeting(d, e.target.checked ? {} : null)} style={{ width: 18, height: 18, accentColor: TEAL }} />
                     )}
@@ -1680,11 +1681,11 @@ ${meetingList.map((x) => row([dShort(x.d), dayName(x.d), `${x.start}–${x.end}`
           )}
         </div>
 
-        <div style={{ borderTop: '1px solid #EFEDE9', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13.5 }}>
+        <div style={{ borderTop: '1px solid #EFEDE9', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 4, fontSize: 15 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>משמרות</span><b>{fmtMins(shiftMins)} ש׳</b></div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>ישיבות צוות ({meetingList.length})</span><b>{fmtMins(meetingMins)} ש׳</b></div>
           {overlaps.length > 0 && (
-            <div style={{ fontSize: 12, color: '#B45309' }}>
+            <div style={{ fontSize: 13, color: '#B45309' }}>
               ⚠ {overlaps.map((x) => `ישיבת ${dShort(x.d)}`).join(', ')} {overlaps.length > 1 ? 'חופפות' : 'חופפת'} למשמרת שלך — השעות החופפות נספרות פעם אחת (במשמרת).
             </div>
           )}
@@ -1698,10 +1699,39 @@ ${meetingList.map((x) => row([dShort(x.d), dayName(x.d), `${x.start}–${x.end}`
           <div role="button" onClick={copy} style={btn(false)}>📋 העתקה</div>
           <div role="button" onClick={print} style={btn(false)}>📄 PDF</div>
         </div>
-        {!answer && rep !== null && <div style={{ fontSize: 12, color: '#8A867F' }}>כדי לשלוח, ענו קודם על שאלת ישיבות הצוות.</div>}
-        {rep?.submitted_at && <div style={{ fontSize: 12, color: TEAL_DARK }}>נשלח ב-{new Date(rep.submitted_at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}</div>}
-        {msg && <div style={{ fontSize: 12.5, fontWeight: 700, color: msg.startsWith('✓') ? TEAL_DARK : '#B45309' }}>{msg}</div>}
+        {!answer && rep !== null && <div style={{ fontSize: 13, color: '#8A867F' }}>כדי לשלוח, ענו קודם על שאלת ישיבות הצוות.</div>}
+        {rep?.submitted_at && <div style={{ fontSize: 13, color: TEAL_DARK }}>נשלח ב-{new Date(rep.submitted_at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}</div>}
+        {msg && <div style={{ fontSize: 13.5, fontWeight: 700, color: msg.startsWith('✓') ? TEAL_DARK : '#B45309' }}>{msg}</div>}
       </div>
+    </div>
+  );
+}
+
+// חלק מקופל במסך ההגדרות: כותרת גדולה עם אייקון, תיאור קצר וחץ. מגיע סגור; מה שהעובד פתח נזכר במכשיר
+const SETTINGS_OPEN_KEY = 'mishmarot-settings-open';
+function SettingsSection({ id, icon, title, sub, badge, children }) {
+  const [open, setOpen] = React.useState(() => { try { return !!(JSON.parse(localStorage.getItem(SETTINGS_OPEN_KEY)) || {})[id]; } catch (_) { return false; } });
+  const toggle = () => setOpen((o) => {
+    const n = !o;
+    try { const all = JSON.parse(localStorage.getItem(SETTINGS_OPEN_KEY)) || {}; all[id] = n; localStorage.setItem(SETTINGS_OPEN_KEY, JSON.stringify(all)); } catch (_) {}
+    return n;
+  });
+  return (
+    <div style={{ background: '#FFF', borderRadius: 18, border: open ? `1.5px solid ${TEAL}` : '1.5px solid #E5E2DC', overflow: 'hidden',
+      boxShadow: open ? '0 6px 20px rgba(65, 171, 195, .14)' : '0 2px 8px rgba(28, 26, 23, .05)', transition: 'border-color .15s, box-shadow .15s' }}>
+      <div onClick={toggle} role="button" aria-expanded={open}
+        style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '15px 16px', cursor: 'pointer', userSelect: 'none' }}>
+        <div style={{ width: 46, height: 46, borderRadius: 14, background: open ? TEAL : TEAL_SOFT, display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 24, flexShrink: 0, transition: 'background .15s' }} aria-hidden="true">{icon}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 17, fontWeight: 900, letterSpacing: '-0.01em' }}>{title}</div>
+          {sub && <div style={{ fontSize: 13, color: '#8A867F', marginTop: 2, lineHeight: 1.4 }}>{sub}</div>}
+        </div>
+        {badge}
+        <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#F1EFEB', color: '#6B6760', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 16, fontWeight: 900, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .18s' }} aria-hidden="true">⌄</div>
+      </div>
+      {open && <div style={{ borderTop: '1px solid #EFEDE9', animation: 'fadeIn 0.2s' }}>{children}</div>}
     </div>
   );
 }
@@ -1860,44 +1890,46 @@ function SettingsTab({ me, email, onLogout, myPrefs, onSavePref, published, TM }
     }, 1000);
   };
 
-  const sectionStyle = { background: '#FFF', borderRadius: 14, overflow: 'hidden', border: '1.5px solid #E8E5E0' };
+  const sectionStyle = { background: '#FFF', overflow: 'hidden' };   // בתוך SettingsSection — הכרטיס הוא החלק עצמו
+  const cardStyle = { background: '#FFF', borderRadius: 18, overflow: 'hidden', border: '1.5px solid #E5E2DC', boxShadow: '0 2px 8px rgba(28, 26, 23, .05)' };
   const divider = { borderTop: '1px solid #EFEDE9' };
   const pushEnabled = notifPerm === 'granted' && pushSubscribed === true;
 
   return (
-    <div style={{ padding: '20px 16px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ padding: '20px 16px 32px', display: 'flex', flexDirection: 'column', gap: 14 }}>
 
       {/* Profile card */}
-      <div style={{ ...sectionStyle, padding: '16px' }}>
+      <div style={{ ...cardStyle, padding: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{ width: 50, height: 50, borderRadius: 13, background: TEAL_SOFT, color: TEAL_DARK, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 22, flexShrink: 0 }}>
             {(firstName || '?')[0]}
           </div>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 16, fontWeight: 800 }}>{me.name}</div>
-            <div style={{ fontSize: 11.5, color: '#8A867F', direction: 'ltr', textAlign: 'right', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{email}</div>
+            <div style={{ fontSize: 12.5, color: '#8A867F', direction: 'ltr', textAlign: 'right', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{email}</div>
           </div>
         </div>
       </div>
 
       {/* דיווח נוכחות חודשי — בראש מסך ההגדרות */}
-      <AttendanceCard me={me} published={published} TM={TM} />
+      <SettingsSection id="attendance" icon="🧾" title="דיווח נוכחות" sub="המשמרות והישיבות שלך בכל חודש, לשליחה למשבץ">
+        <AttendanceCard me={me} published={published} TM={TM} bare />
+      </SettingsSection>
 
       {/* Weekly shift preferences — feeds the manager app + the scheduling algorithm directly */}
-      <div>
-        <div style={{ fontSize: 12, fontWeight: 700, color: '#8A867F', padding: '0 4px 8px', letterSpacing: '0.04em' }}>העדפות שיבוץ</div>
+      <SettingsSection id="prefs" icon="🎯" title="העדפות שיבוץ" sub="כמה משמרות בשבוע, לילות וסופי שבוע">
         <div style={sectionStyle}>
           <div style={{ padding: '13px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 600 }}>משמרות בשבוע בימי חול (א׳–ה׳)</div>
-              <div style={{ fontSize: 11.5, color: '#8A867F', marginTop: 2 }}>
+              <div style={{ fontSize: 15, fontWeight: 600 }}>משמרות בשבוע בימי חול (א׳–ה׳)</div>
+              <div style={{ fontSize: 12.5, color: '#8A867F', marginTop: 2 }}>
                 {(myPrefs?.weekday_shifts_per_week ?? 2) < 2 ? 'פחות מ-2 — המשבץ יקבל התראה על כך' : 'כמה משמרות תרצה בממוצע לשבוע'}
               </div>
             </div>
             <select
               value={myPrefs?.weekday_shifts_per_week ?? 2}
               onChange={e => onSavePref({ weekday_shifts_per_week: Number(e.target.value) })}
-              style={{ border: `1.5px solid ${TEAL}`, borderRadius: 9, padding: '7px 10px', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', outline: 'none', color: INK, background: '#FFF', cursor: 'pointer', flexShrink: 0 }}
+              style={{ border: `1.5px solid ${TEAL}`, borderRadius: 9, padding: '7px 10px', fontSize: 15, fontWeight: 700, fontFamily: 'inherit', outline: 'none', color: INK, background: '#FFF', cursor: 'pointer', flexShrink: 0 }}
             >
               {[0, 1, 2, 3, 4, 5, 6, 7].map(n => <option key={n} value={n}>{n}</option>)}
             </select>
@@ -1943,18 +1975,17 @@ function SettingsTab({ me, email, onLogout, myPrefs, onSavePref, published, TM }
             />
           </div>
         </div>
-        <div style={{ fontSize: 11.5, color: '#A09C94', padding: '7px 4px 0', lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12.5, color: '#A09C94', padding: '7px 4px 0', lineHeight: 1.5 }}>
           ההעדפות האלה משותפות עם המשבץ (ניתן לערוך גם משם) ונכנסות ישירות לשיבוץ האוטומטי.
         </div>
-      </div>
+      </SettingsSection>
 
       {/* Notification preferences */}
-      <div>
-        <div style={{ fontSize: 12, fontWeight: 700, color: '#8A867F', padding: '0 4px 8px', letterSpacing: '0.04em' }}>התראות פוש</div>
+      <SettingsSection id="push" icon="🔔" title="התראות" sub={pushEnabled ? 'פעילות — תזכורות לפני משמרות' : 'כבויות — אפשר להפעיל תזכורות לפני משמרות'}>
         <div style={sectionStyle}>
           {/* Push enable/disable toggle row */}
           {notifPerm === 'denied' ? (
-            <div style={{ padding: '12px 16px', fontSize: 12.5, color: '#C05858', lineHeight: 1.5 }}>ההרשאה נדחתה — אפשרו ידנית בהגדרות הדפדפן ↗</div>
+            <div style={{ padding: '12px 16px', fontSize: 13.5, color: '#C05858', lineHeight: 1.5 }}>ההרשאה נדחתה — אפשרו ידנית בהגדרות הדפדפן ↗</div>
           ) : (
             <PrefRow
               label="התראות פוש"
@@ -1965,7 +1996,7 @@ function SettingsTab({ me, email, onLogout, myPrefs, onSavePref, published, TM }
             />
           )}
           {pushError && (
-            <div style={{ padding: '8px 16px', fontSize: 12, color: '#C05858', borderTop: '1px solid #EFEDE9', lineHeight: 1.5 }}>{pushError}</div>
+            <div style={{ padding: '8px 16px', fontSize: 13, color: '#C05858', borderTop: '1px solid #EFEDE9', lineHeight: 1.5 }}>{pushError}</div>
           )}
           {/* Per-alert toggles — only when push is active */}
           <div style={divider}>
@@ -1990,7 +2021,7 @@ function SettingsTab({ me, email, onLogout, myPrefs, onSavePref, published, TM }
                 <select
                   value={prefs.alertCustomHours || 1}
                   onChange={e => updatePrefs({ alertCustomHours: Number(e.target.value) })}
-                  style={{ width: '100%', border: `1.5px solid ${TEAL}`, borderRadius: 9, padding: '8px 12px', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', outline: 'none', color: INK, background: '#FFF', cursor: 'pointer' }}
+                  style={{ width: '100%', border: `1.5px solid ${TEAL}`, borderRadius: 9, padding: '8px 12px', fontSize: 15, fontWeight: 700, fontFamily: 'inherit', outline: 'none', color: INK, background: '#FFF', cursor: 'pointer' }}
                 >
                   <option value={0.25}>15 דקות לפני המשמרת</option>
                   <option value={0.5}>30 דקות לפני המשמרת</option>
@@ -2005,69 +2036,68 @@ function SettingsTab({ me, email, onLogout, myPrefs, onSavePref, published, TM }
             )}
           </div>
         </div>
-        <div style={{ fontSize: 11.5, color: '#A09C94', padding: '7px 4px 0', lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12.5, color: '#A09C94', padding: '7px 4px 0', lineHeight: 1.5 }}>
           התזכורות מופעלות גם כשהאפליקציה סגורה, דרך Service Worker שרץ ברקע.
         </div>
-      </div>
 
       {/* Temporary test button */}
       {pushEnabled && (
-        <div style={{ borderRadius: 14, overflow: 'hidden', border: '2px dashed #F59E0B', background: '#FFFBEB' }}>
-          <div style={{ padding: '10px 16px 6px', fontSize: 11, fontWeight: 700, color: '#92400E', letterSpacing: '0.04em' }}>🧪 כפתור בדיקה זמני</div>
+        <div style={{ margin: '0 14px 14px', borderRadius: 14, overflow: 'hidden', border: '2px dashed #F59E0B', background: '#FFFBEB' }}>
+          <div style={{ padding: '10px 16px 6px', fontSize: 12.5, fontWeight: 700, color: '#92400E', letterSpacing: '0.04em' }}>🧪 כפתור בדיקה זמני</div>
           <button
             onClick={runTestPush}
             disabled={testCountdown !== null}
-            style={{ display: 'block', width: '100%', background: testCountdown !== null ? '#FDE68A' : '#F59E0B', color: '#78350F', border: 'none', padding: '13px 16px', fontSize: 14, fontWeight: 800, cursor: testCountdown !== null ? 'default' : 'pointer', textAlign: 'center' }}>
+            style={{ display: 'block', width: '100%', background: testCountdown !== null ? '#FDE68A' : '#F59E0B', color: '#78350F', border: 'none', padding: '13px 16px', fontSize: 15, fontWeight: 800, cursor: testCountdown !== null ? 'default' : 'pointer', textAlign: 'center' }}>
             {testCountdown !== null ? `שולח בעוד ${testCountdown} שניות…` : 'שלח התראת בדיקה (עוד 10 שניות)'}
           </button>
         </div>
       )}
+      </SettingsSection>
 
       {/* Calendar subscription */}
-      <div>
-        <div style={{ fontSize: 12, fontWeight: 700, color: '#8A867F', padding: '0 4px 8px', letterSpacing: '0.04em' }}>סנכרון ליומן</div>
+      <SettingsSection id="calendar" icon="📅" title="סנכרון ליומן" sub="המשמרות שלך ביומן גוגל, אפל או אאוטלוק">
         <div style={{ ...sectionStyle, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {calUrl ? (<>
-            <div style={{ fontSize: 12.5, color: '#6B6760', lineHeight: 1.6 }}>
+            <div style={{ fontSize: 13.5, color: '#6B6760', lineHeight: 1.6 }}>
               הכתובת הזו היא המשמרות שלך. ביומן גוגל: <b>הגדרות ← הוספת יומן ← מהכתובת</b>, והדביקו אותה שם.
             </div>
-            <div style={{ direction: 'ltr', unicodeBidi: 'embed', fontSize: 11, fontFamily: 'ui-monospace, monospace', background: '#F6F5F2',
+            <div style={{ direction: 'ltr', unicodeBidi: 'embed', fontSize: 12.5, fontFamily: 'ui-monospace, monospace', background: '#F6F5F2',
               border: '1px solid #E7E4DF', borderRadius: 9, padding: '9px 10px', wordBreak: 'break-all', color: '#4A4640' }}>
               {calUrl}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={copyCalUrl}
                 style={{ flex: 1, background: calCopied ? '#E8F5EE' : TEAL, color: calCopied ? '#3A9B6F' : '#FFF', border: 'none', borderRadius: 9,
-                  padding: '10px 14px', fontSize: 13.5, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.3s' }}>
+                  padding: '10px 14px', fontSize: 15, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.3s' }}>
                 {calCopied ? '✓ הועתק' : 'העתקת הכתובת'}
               </button>
               <button onClick={makeCalToken} disabled={calBusy}
                 style={{ background: '#FFF', color: '#6B6760', border: '1.5px solid #E2DFD9', borderRadius: 9,
-                  padding: '10px 14px', fontSize: 13, fontWeight: 700, cursor: calBusy ? 'default' : 'pointer', fontFamily: 'inherit' }}>
+                  padding: '10px 14px', fontSize: 14, fontWeight: 700, cursor: calBusy ? 'default' : 'pointer', fontFamily: 'inherit' }}>
                 איפוס
               </button>
             </div>
-            <div style={{ fontSize: 11.5, color: '#A09C94', lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12.5, color: '#A09C94', lineHeight: 1.5 }}>
               מי שמחזיק בכתובת רואה את המשמרות שלך, אז אל תשתפו אותה. איפוס מנתק את הכתובת הישנה.
               יומן גוגל מרענן מנויים חיצוניים לאט — שינוי בסידור עשוי להופיע רק כעבור כמה שעות.
             </div>
           </>) : (<>
-            <div style={{ fontSize: 12.5, color: '#6B6760', lineHeight: 1.6 }}>
+            <div style={{ fontSize: 13.5, color: '#6B6760', lineHeight: 1.6 }}>
               אפשר להוסיף את המשמרות שלך ליומן גוגל, אפל או אאוטלוק, כך שיתעדכנו לבד.
             </div>
             <button onClick={makeCalToken} disabled={calBusy}
               style={{ background: TEAL, color: '#FFF', border: 'none', borderRadius: 9, padding: '11px 14px',
-                fontSize: 14, fontWeight: 800, cursor: calBusy ? 'default' : 'pointer', fontFamily: 'inherit' }}>
+                fontSize: 15, fontWeight: 800, cursor: calBusy ? 'default' : 'pointer', fontFamily: 'inherit' }}>
               {calBusy ? 'רגע…' : 'יצירת כתובת יומן'}
             </button>
           </>)}
-          {calError && <div style={{ fontSize: 12.5, color: '#C05858' }}>{calError}</div>}
+          {calError && <div style={{ fontSize: 13.5, color: '#C05858' }}>{calError}</div>}
         </div>
-      </div>
+      </SettingsSection>
 
       {/* Logout */}
-      <div style={sectionStyle}>
-        <div onClick={onLogout} style={{ padding: '14px 16px', fontSize: 14, fontWeight: 800, cursor: 'pointer', color: 'oklch(0.5 0.18 25)', textAlign: 'center' }}>
+      <div style={cardStyle}>
+        <div onClick={onLogout} style={{ padding: '15px 16px', fontSize: 16, fontWeight: 800, cursor: 'pointer', color: 'oklch(0.5 0.18 25)', textAlign: 'center' }}>
           התנתקות
         </div>
       </div>
